@@ -33,6 +33,11 @@ def main():
         dst.write_text(text)
         if dst.suffix=='.world':
             nodes=ET.parse(dst)
+            from demo_scene import place
+            place(nodes,g/"meshes/plant/plant.obj")
+            nodes.find("./world/physics/max_step_size").text="0.0005"
+            nodes.find("./world/physics/real_time_update_rate").text="2000"
+            nodes.write(dst,encoding="utf-8",xml_declaration=True)
             pests=[m for m in nodes.findall('.//model') if m.get('name','').startswith('pest')]
             if len(pests)!=84:sys.exit('Expected 84 simulated pest models')
             for uri in nodes.findall('.//uri'):

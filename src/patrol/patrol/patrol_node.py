@@ -1106,10 +1106,20 @@ class PatrolNode(Node):
         x, y, yaw, eps = goal
         frame = self.cfg['base']['base_footprint']
         try:
-            tf = self._lookup('world', frame, timeout=.1)
-            st = tf.header.stamp
-            stamp = st.sec*1_000_000_000 + st.nanosec
-            age = (self.get_clock().now().nanoseconds-stamp)*1e-9
+            deadline = time.monotonic() + .5
+            while not self._work_stopped():
+                tf = self._lookup('world', frame, timeout=.1)
+                st = tf.header.stamp
+                stamp = st.sec*1_000_000_000 + st.nanosec
+                age = (self.get_clock().now().nanoseconds-stamp)*1e-9
+                if stamp > 0 and -.01 <= age <= .1:
+                    break
+                if time.monotonic() >= deadline:
+                    self.get_logger().error(f'Stale station TF: age={age:.4f}s')
+                    return False
+                time.sleep(.01)
+            else:
+                return False
             q = tf.transform.rotation
             p = tf.transform.translation
             norm = sum(a*a for a in (q.w,q.x,q.y,q.z))
@@ -2478,6 +2488,15 @@ class PatrolNode(Node):
         return False
 
     def _inspection_pose_confirmed(self, view):
+        # The controller result can precede the settled joint and TF samples.
+        deadline = time.monotonic() + 2.0
+        while not self._work_stopped() and time.monotonic() < deadline:
+            if self._inspection_sample_ok(view):
+                return True
+            time.sleep(.05)
+        return False
+
+    def _inspection_sample_ok(self, view):
         """Use the capture protocol's full camera pose, after confirmed execution."""
         if (self._work_stopped() or not self._motion_trigger(self.motion_stopped_cli)
                 or not self._station_pose_ok()):

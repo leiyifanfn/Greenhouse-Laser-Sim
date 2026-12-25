@@ -1,20 +1,4 @@
-// laser_beam_plugin.cpp
-//
-// Gazebo WorldPlugin: 在 Gazebo 场景中绘制一条红色自发光"激光光束"圆柱，
-// 连接 /laser_beam/from -> /laser_beam/to 两个世界系点。
-//
-// 可见性由 /laser_beam/visible (std_msgs/Bool) 控制 —— 只有 laser_kill_node
-// 判定激光器末端到达"指定位姿"（距离目标 50mm 且光束方向对准目标）时才置
-// true；消杀完成后置 false。静态 URDF 里的 laser_beam_visual 已从 xacro
-// 移除，本插件是 Gazebo 画面里唯一的光束可视化。
-//
-// API 说明（Gazebo 11.10.2 +dfsg）：
-//   - Scene::CreateVisual 在该版本不存在（头文件与 libgazebo_rendering.so
-//     里都只有 Light::CreateVisual），因此光束 Visual 必须直接构造：
-//       new rendering::Visual(name, scene_) -> LoadFromMsg(ConstVisualPtr)
-//       -> scene_->AddVisual(...)。
-//   - Ogre 场景图只能由渲染线程访问，所以几何更新放在
-//     event::Events::ConnectPreRender（每渲染帧一次），不在物理线程做。
+// Draw the simulated beam on the Gazebo render thread.
 #include <gazebo/common/Events.hh>
 #include <gazebo/common/Plugin.hh>
 #include <gazebo/physics/physics.hh>

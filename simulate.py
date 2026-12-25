@@ -43,7 +43,7 @@ def main():
                       GREENHOUSE_MOVING=str(int(args.moving)),ROS_LOG_DIR=str(run/'logs'),
                       GAZEBO_RESOURCE_PATH=str(g)+':'+os.environ.get('GAZEBO_RESOURCE_PATH',''))
     print('Run directory:',run,flush=True)
-    command=['ros2','launch','patrol','patrol_bringup.launch.py']
+    command=['ros2','launch','patrol','patrol_bringup.launch.py','gazebo_params_file:='+str(project/'clock.yaml')]
     if args.check:
         import numpy as np
         from ultralytics import YOLO

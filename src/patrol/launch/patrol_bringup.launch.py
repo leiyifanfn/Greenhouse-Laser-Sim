@@ -73,5 +73,5 @@ def generate_launch_description():
         TimerAction(period=15.0, actions=[motion_server]),
         TimerAction(period=20.0, actions=[obj_detect, det_tf, pcp, laser_kill]),
         TimerAction(period=25.0, actions=[patrol]),
-        TimerAction(period=28.0, actions=[caterpillar]),
+        *([TimerAction(period=28.0, actions=[caterpillar])] if os.environ.get('GREENHOUSE_MOVING')=='1' else []),
     ])

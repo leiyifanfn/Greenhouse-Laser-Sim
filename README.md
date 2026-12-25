@@ -46,7 +46,7 @@ python3 -m venv --system-site-packages .venv
 ```bash
 ./run.sh --stations 3
 # 快速换站演示，每株只使用首个视点，仍通过真实仿真图像检测
-./run.sh --stations 3 --station-check
+./run.sh --stations 3 --station-check --checked-return
 # 单工位调试
 ./run.sh --stations 1
 # 同一行前五个工位，启用幼虫运动
@@ -54,6 +54,8 @@ python3 -m venv --system-site-packages .venv
 # 无桌面，仍须提供虚拟显示供 RGB-D 相机渲染
 xvfb-run -a -s "-screen 0 1280x720x24" ./run.sh --headless --stations 3
 ```
+
+`--station-check` 每株只访问首个视点，目标尝试失败后等下个视点再试。去掉此选项即可按完整螺旋配置巡视。`--checked-return` 在分段收臂找不到安全路径时，允许调用原有 RRTConnect 收臂服务，并保留碰撞复核和停稳检查。
 
 默认幼虫静止。启动时打印选中的植株编号及本轮目录。看到 `station_arrival` 后核对目标和实际底盘位姿，看到 `inspection_pose` 后检查相机位置与角度误差。检测节点报告 `inference_device`。巡视中出现符合条件的目标时，系统自动进入定位、瞄准和仿真照射流程。无有效目标、规划失败或未达到模拟剂量时可能没有移除事件。
 
@@ -68,7 +70,7 @@ ros2 topic echo /laser_fire
 ros2 topic echo /pest_killed
 ```
 
-`/laser_fire` 为模拟照射请求，`/pest_killed` 为仿真判定事件，随后应看到 `delete pest编号 success`，表示 Gazebo 已确认移除。核对场景中目标是否移除，并逐站核对进站、巡视、收臂及下一站记录。单次控制器成功不代表整条路线成功。结束时在启动终端按 Ctrl+C。
+`/laser_fire` 为模拟照射请求，Gazebo 确认移除后会打印 `delete pest编号 success` 并发布 `/pest_killed`。核对场景中目标是否移除，并逐站核对进站、巡视、收臂及下一站记录。单次控制器成功不代表整条路线成功。结束时在启动终端按 Ctrl+C。
 
 ## 4. 哪些地址和参数要改
 

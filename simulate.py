@@ -9,6 +9,7 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--stations',type=int,choices=range(1,15),default=3)
     ap.add_argument('--station-check',action='store_true',help='Use the first view per plant to check station transitions')
+    ap.add_argument('--checked-return',action='store_true',help='Allow collision-checked RRTConnect return if staged folding fails')
     ap.add_argument('--moving',action='store_true')
     ap.add_argument('--headless',action='store_true')
     ap.add_argument('--check',action='store_true')
@@ -19,7 +20,11 @@ def main():
             sys.exit('Wrong overlay for '+pkg)
     g=Path(share('ur5e_gripper_moveit_config'))/'gazebo'
     cfg=yaml.safe_load((project/'src/patrol/config/patrol_config.yaml').read_text())
+    if args.checked_return:
+        cfg['inspection']['ready_return_rrt_enabled']=True
+        os.environ['VISUAL_SERVOING_READY_RETURN']='1'
     if args.station_check:
+        cfg['aim']['retry_after_new_view_enabled']=True
         cfg['inspection']['diagnostic_view_limit']=1
     row=cfg['rows'][0]
     ids=row['plant_ids'][:args.stations]

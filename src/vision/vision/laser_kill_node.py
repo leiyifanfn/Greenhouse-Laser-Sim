@@ -21,7 +21,7 @@ from std_msgs.msg import Bool, Int32
 from geometry_msgs.msg import PointStamped
 from visualization_msgs.msg import Marker
 from gazebo_msgs.msg import ModelStates
-from gazebo_msgs.srv import DeleteEntity, SpawnEntity, GetEntityState, GetModelList
+from gazebo_msgs.srv import DeleteEntity, SpawnEntity
 from ur5e_gripper_control.msg import PestMeasure, PestFireTarget
 import tf2_ros
 
@@ -162,6 +162,9 @@ class LaserKillNode(Node):
         self.truth_sub = self.create_subscription(
             ModelStates, '/model_states', self._on_model_states, 10)
         self.marker_pub = self.create_publisher(Marker, '/laser_beam', 10)
+        self.pending_removals = {}
+        self.stop_pub = self.create_publisher(Int32, '/pest_delete_pending', 10)
+        self.create_subscription(Int32, '/pest_motion_stopped', self._motion_stopped, 10)
         self.killed_pub = self.create_publisher(Int32, '/pest_killed', 10)
         self.respawned_pub = self.create_publisher(Int32, '/pest_respawned', 10)
 
@@ -174,7 +177,6 @@ class LaserKillNode(Node):
 
         self.delete_client = self.create_client(DeleteEntity, '/delete_entity')
         self.spawn_client = self.create_client(SpawnEntity, '/spawn_entity')
-        self.state_client = self.create_client(GetEntityState, '/get_entity_state')
 
         self.bootstrap_timer = self.create_timer(1.0, self._try_bootstrap)
         self.update_timer = None
@@ -183,77 +185,16 @@ class LaserKillNode(Node):
 
     def _try_bootstrap(self):
 
-        if not hasattr(self, 'model_list_client'):
-            self.model_list_client = self.create_client(
-                GetModelList, '/get_model_list')
-        if not self.model_list_client.wait_for_service(timeout_sec=0.3):
+        # Bootstrap from a single complete Gazebo scene snapshot.
+        if self.bootstrapped or set(self.truth_world) != set(range(1, 85)):
             return
-        if not self.state_client.wait_for_service(timeout_sec=0.3):
-            return
-        if self.pest_ids is None:
-
-            self.pest_ids = []
-            fut = self.model_list_client.call_async(GetModelList.Request())
-            fut.add_done_callback(self._on_model_list)
-
-    def _on_model_list(self, future):
-        resp = future.result()
-        if resp is None:
-            self.get_logger().error('GetModelList returned None; will retry')
-            self.pest_ids = None
-            return
-        ids = []
-        for n in resp.model_names:
-            if n.startswith(self.child_prefix):
-                try:
-                    ids.append(int(n[len(self.child_prefix):]))
-                except ValueError:
-                    pass
-        ids.sort()
-        if not ids:
-            self.get_logger().warn(
-                f'no entities matching "{self.child_prefix}*" yet; retrying')
-            self.pest_ids = None
-            return
-        if max(ids) > self.max_targets:
-            self.get_logger().warn(
-                f'{max(ids)} > max_targets={self.max_targets}; '
-                'tracking all discovered pests (cap only warns, never drops)')
-        self.pest_ids = ids
-        self.get_logger().info(
-            f'discovered pest ids: {len(ids)} -> {ids}')
-
-        self.bootstrap_queue = list(ids)
-        self._bootstrap_next()
-
-    def _bootstrap_next(self):
-        if not self.bootstrap_queue:
-            return
-        pid = self.bootstrap_queue.pop(0)
-        req = GetEntityState.Request()
-        req.name = f'{self.child_prefix}{pid}'
-        req.reference_frame = 'world'
-        f = self.state_client.call_async(req)
-        f.add_done_callback(lambda fut, p=pid: self._on_state(fut, p))
-
-    def _on_state(self, future, pid):
-        resp = future.result()
-        if resp is None or not resp.success:
-            self.get_logger().warn(f'state query failed for pest{pid}; skipping')
-        else:
-            p = resp.state.pose.position
-            self.canonical_poses[pid] = (p.x, p.y, p.z)
-            self.alive.add(pid)
-        self._bootstrap_next()
-        if (self.pest_ids and
-                len(self.canonical_poses) >= len(self.pest_ids) and
-                not self.bootstrapped):
-            self.bootstrapped = True
-            self.bootstrap_timer.cancel()
-            self.update_timer = self.create_timer(0.05, self.update)
-            self.get_logger().info(
-                f'bootstrap done: {len(self.canonical_poses)} pests, '
-                f'starting update loop')
+        self.canonical_poses = dict(self.truth_world)
+        self.pest_ids = sorted(self.canonical_poses)
+        self.alive = set(self.pest_ids)
+        self.bootstrapped = True
+        self.bootstrap_timer.cancel()
+        self.update_timer = self.create_timer(0.05, self.update)
+        self.get_logger().info('bootstrap done: 84 pests')
 
     def _on_measure(self, msg: PestMeasure):
 
@@ -334,6 +275,7 @@ class LaserKillNode(Node):
         try:
             names = msg.name
             poses = msg.pose
+            snapshot = {}
             for i, name in enumerate(names):
                 if not name.startswith(self.child_prefix):
                     continue
@@ -344,7 +286,8 @@ class LaserKillNode(Node):
                 if i >= len(poses):
                     continue
                 pos = poses[i].position
-                self.truth_world[pid] = (pos.x, pos.y, pos.z)
+                snapshot[pid] = (pos.x, pos.y, pos.z)
+            self.truth_world = snapshot
         except Exception as exc:
             self.get_logger().warn(f'LK _on_model_states: {exc}')
 
@@ -527,9 +470,39 @@ class LaserKillNode(Node):
         self._publish_beam(beam_from, beam_to, beam_vis)
 
     def _request_kill(self, pid, name):
-
-        if pid not in self.alive:
+        if pid not in self.alive or pid in self.pending_removals:
             return
+        self.pending_removals[pid] = name
+        if os.environ.get('GREENHOUSE_MOVING') == '1':
+            self.stop_pub.publish(Int32(data=pid))
+        else:
+            self._motion_stopped(Int32(data=pid))
+
+    def _motion_stopped(self, msg):
+        pid = msg.data
+        name = self.pending_removals.get(pid)
+        if not name:
+            return
+        if not self.delete_client.service_is_ready():
+            self.get_logger().error('/delete_entity unavailable; no removal confirmed')
+            return
+        self.pending_removals[pid] = None
+        req = DeleteEntity.Request()
+        req.name = name
+        future = self.delete_client.call_async(req)
+        future.add_done_callback(lambda f: self._on_delete(f, pid, name))
+
+    def _on_delete(self, future, pid, name):
+        try:
+            resp = future.result()
+            if not resp or not resp.success:
+                self.get_logger().error(f'delete {name} not confirmed')
+                return
+        except Exception as exc:
+            self.get_logger().error(f'delete {name} failed: {exc}')
+            return
+        self.get_logger().info(f'delete {name} success')
+        self.pending_removals.pop(pid, None)
         self.alive.discard(pid)
         self.damage[name] = 0.0
         self.last_known.pop(pid, None)
@@ -538,27 +511,10 @@ class LaserKillNode(Node):
         self.length_est.pop(pid, None)
 
         self.killed_pub.publish(Int32(data=pid))
-        if not self.delete_client.service_is_ready():
-            self.get_logger().warn('/delete_entity not ready; entity not removed')
-        else:
-            req = DeleteEntity.Request()
-            req.name = name
-            fut = self.delete_client.call_async(req)
-            fut.add_done_callback(lambda f, n=name: self._on_delete(f, n))
-
         if not self.alive and not self.respawning:
             self.respawning = True
 
             self.respawn_timer = self.create_timer(2.0, self._respawn_once)
-
-    def _on_delete(self, future, name):
-        resp = future.result()
-        if resp is None:
-            self.get_logger().warn(f'delete {name}: no response')
-        elif not resp.success:
-            self.get_logger().warn(f'delete {name} failed: {resp.status_message}')
-        else:
-            self.get_logger().info(f'delete {name} success')
 
     def _respawn_once(self):
 

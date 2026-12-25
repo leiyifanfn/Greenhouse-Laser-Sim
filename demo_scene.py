@@ -30,7 +30,7 @@ def place(tree, mesh):
         for pid,side in [(i,1),(i+56,-1)]:
             if pid>84:
                 continue
-            d=np.linalg.norm(centers-[.06*side,-.065,.235],axis=1)
+            d=np.linalg.norm(centers-[.055*side,-.055,.155],axis=1)
             if not valid.any():
                 raise ValueError(f'No suitable leaf surface on plant {i}')
             idx=np.argmin(np.where(valid,d,np.inf))

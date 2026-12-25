@@ -8,6 +8,7 @@ from ament_index_python.packages import get_package_share_directory as share
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--stations',type=int,choices=range(1,15),default=3)
+    ap.add_argument('--station-check',action='store_true',help='Use the first view per plant to check station transitions')
     ap.add_argument('--moving',action='store_true')
     ap.add_argument('--headless',action='store_true')
     ap.add_argument('--check',action='store_true')
@@ -18,6 +19,8 @@ def main():
             sys.exit('Wrong overlay for '+pkg)
     g=Path(share('ur5e_gripper_moveit_config'))/'gazebo'
     cfg=yaml.safe_load((project/'src/patrol/config/patrol_config.yaml').read_text())
+    if args.station_check:
+        cfg['inspection']['diagnostic_view_limit']=1
     row=cfg['rows'][0]
     ids=row['plant_ids'][:args.stations]
     if len(ids)!=args.stations or len(set(ids))!=len(ids) or not set(ids)<={x['id'] for x in cfg['plants']}:

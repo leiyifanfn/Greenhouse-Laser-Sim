@@ -45,6 +45,8 @@ python3 -m venv --system-site-packages .venv
 
 ```bash
 ./run.sh --stations 3
+# 快速换站演示，每株只使用首个视点，仍通过真实仿真图像检测
+./run.sh --stations 3 --station-check
 # 单工位调试
 ./run.sh --stations 1
 # 同一行前五个工位，启用幼虫运动

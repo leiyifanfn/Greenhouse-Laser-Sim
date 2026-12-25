@@ -499,7 +499,7 @@ class LaserKillNode(Node):
                     try:
                         w_to_p = self.tf_buffer.lookup_transform(
                             'world', f'{self.child_prefix}{pid}',
-                            rclpy.time.Time(), Duration(seconds=0.2))
+                            rclpy.time.Time(), Duration(seconds=0.0))
                     except tf2_ros.TransformException:
                         continue
                     pp = w_to_p.transform.translation

@@ -1,0 +1,2079 @@
+<sdf version='1.7'>
+  <world name='default'>
+    <plugin name='gazebo_ros_state' filename='libgazebo_ros_state.so'>
+      <ros>
+        <namespace>/</namespace>
+      </ros>
+      <!-- #12 诊断：1Hz 太粗，抓不到底座"发射"瞬间（几十 ms 的接触脉冲）。
+           100Hz 让 launch_probe 能重建事件时序；对 150 模型是小开销。 -->
+      <update_rate>100.0</update_rate>
+    </plugin>
+    <!-- 激光光束可视化：订阅 /laser_beam/{from,to,visible}，在场景里画
+         红色自发光光束。liblaser_beam_plugin.so 来自 laser_beam_plugin 包，
+         需把其 lib 目录加进 GAZEBO_PLUGIN_PATH（见 sim_control launch）。 -->
+    <plugin name='laser_beam' filename='liblaser_beam_plugin.so'/>
+    <light name='sun' type='directional'>
+      <cast_shadows>1</cast_shadows>
+      <pose>0 0 10 0 -0 0</pose>
+      <diffuse>1.5 1.5 1.4 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.1 -0.9</direction>
+      <spot>
+        <inner_angle>0</inner_angle>
+        <outer_angle>0</outer_angle>
+        <falloff>0</falloff>
+      </spot>
+    </light>
+    <!-- 补光：温室顶下的柔和环境光，避免叶背/阴影区死黑 -->
+    <light name='fill' type='point'>
+      <cast_shadows>0</cast_shadows>
+      <pose>1.9 0 2.2 0 -0 0</pose>
+      <diffuse>0.55 0.55 0.5 1</diffuse>
+      <specular>0.0 0.0 0.0 1</specular>
+      <attenuation>
+        <range>8</range>
+        <constant>0.3</constant>
+        <linear>0.1</linear>
+        <quadratic>0.02</quadratic>
+      </attenuation>
+    </light>
+    <model name='ground_plane'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+              </ode>
+              <torsional>
+                <ode/>
+              </torsional>
+            </friction>
+            <contact>
+              <ode/>
+            </contact>
+            <bounce/>
+          </surface>
+          <max_contacts>10</max_contacts>
+        </collision>
+        <visual name='visual'>
+          <cast_shadows>0</cast_shadows>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material><script><uri>file://media/materials/scripts/strawberry_leaf.material</uri><uri>file://media/materials/textures/</uri><name>Soil/Ground</name></script></material>
+        </visual>
+        <self_collide>0</self_collide>
+        <enable_wind>0</enable_wind>
+        <kinematic>0</kinematic>
+      </link>
+    </model>
+    <gravity>0 0 -9.8</gravity>
+    <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>
+    <atmosphere type='adiabatic'/>
+    <physics type='ode'>
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+    <scene>
+      <ambient>0.8 0.78 0.72 1</ambient>
+      <background>0.7 0.7 0.7 1</background>
+      <shadows>1</shadows>
+    </scene>
+    <audio>
+      <device>default</device>
+    </audio>
+    <wind/>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <latitude_deg>0</latitude_deg>
+      <longitude_deg>0</longitude_deg>
+      <elevation>0</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+    <model name='greenhouse'>
+      <static>1</static>
+      <!-- 加大温室：罩住全部 56 株 + 最外侧两排外的机器人行走道路
+           (y=±3.0)。骨架 6 立柱（4 角 + 2 中跨）+ 4 顶梁，
+           屋顶 5.2 m × 7.6 m @ z=2.53 -->
+      <link name='pillar_fl'><collision name='c'><geometry><box><size>0.06 0.06 2.5</size></box></geometry></collision><visual name='v'><geometry><box><size>0.06 0.06 2.5</size></box></geometry><material><ambient>0.7 0.7 0.72 1</ambient><diffuse>0.75 0.75 0.78 1</diffuse></material></visual><pose>-1.0 -3.8 1.25 0 0 0</pose></link>
+      <link name='pillar_fm'><collision name='c'><geometry><box><size>0.06 0.06 2.5</size></box></geometry></collision><visual name='v'><geometry><box><size>0.06 0.06 2.5</size></box></geometry><material><ambient>0.7 0.7 0.72 1</ambient><diffuse>0.75 0.75 0.78 1</diffuse></material></visual><pose>2.5 -3.8 1.25 0 0 0</pose></link>
+      <link name='pillar_fr'><collision name='c'><geometry><box><size>0.06 0.06 2.5</size></box></geometry></collision><visual name='v'><geometry><box><size>0.06 0.06 2.5</size></box></geometry><material><ambient>0.7 0.7 0.72 1</ambient><diffuse>0.75 0.75 0.78 1</diffuse></material></visual><pose>6.0 -3.8 1.25 0 0 0</pose></link>
+      <link name='pillar_bl'><collision name='c'><geometry><box><size>0.06 0.06 2.5</size></box></geometry></collision><visual name='v'><geometry><box><size>0.06 0.06 2.5</size></box></geometry><material><ambient>0.7 0.7 0.72 1</ambient><diffuse>0.75 0.75 0.78 1</diffuse></material></visual><pose>-1.0 3.8 1.25 0 0 0</pose></link>
+      <link name='pillar_bm'><collision name='c'><geometry><box><size>0.06 0.06 2.5</size></box></geometry></collision><visual name='v'><geometry><box><size>0.06 0.06 2.5</size></box></geometry><material><ambient>0.7 0.7 0.72 1</ambient><diffuse>0.75 0.75 0.78 1</diffuse></material></visual><pose>2.5 3.8 1.25 0 0 0</pose></link>
+      <link name='pillar_br'><collision name='c'><geometry><box><size>0.06 0.06 2.5</size></box></geometry></collision><visual name='v'><geometry><box><size>0.06 0.06 2.5</size></box></geometry><material><ambient>0.7 0.7 0.72 1</ambient><diffuse>0.75 0.75 0.78 1</diffuse></material></visual><pose>6.0 3.8 1.25 0 0 0</pose></link>
+      <link name='beam_left'><collision name='c'><geometry><box><size>0.06 7.6 0.06</size></box></geometry></collision><visual name='v'><geometry><box><size>0.06 7.6 0.06</size></box></geometry><material><ambient>0.7 0.7 0.72 1</ambient><diffuse>0.75 0.75 0.78 1</diffuse></material></visual><pose>-1.0 0.0 2.5 0 0 0</pose></link>
+      <link name='beam_right'><collision name='c'><geometry><box><size>0.06 7.6 0.06</size></box></geometry></collision><visual name='v'><geometry><box><size>0.06 7.6 0.06</size></box></geometry><material><ambient>0.7 0.7 0.72 1</ambient><diffuse>0.75 0.75 0.78 1</diffuse></material></visual><pose>6.0 0.0 2.5 0 0 0</pose></link>
+      <link name='beam_front'><collision name='c'><geometry><box><size>7.0 0.06 0.06</size></box></geometry></collision><visual name='v'><geometry><box><size>7.0 0.06 0.06</size></box></geometry><material><ambient>0.7 0.7 0.72 1</ambient><diffuse>0.75 0.75 0.78 1</diffuse></material></visual><pose>2.5 -3.8 2.5 0 0 0</pose></link>
+      <link name='beam_back'><collision name='c'><geometry><box><size>7.0 0.06 0.06</size></box></geometry></collision><visual name='v'><geometry><box><size>7.0 0.06 0.06</size></box></geometry><material><ambient>0.7 0.7 0.72 1</ambient><diffuse>0.75 0.75 0.78 1</diffuse></material></visual><pose>2.5 3.8 2.5 0 0 0</pose></link>
+      <!-- 透明顶（淡蓝 PC 板） -->
+      <link name='roof'>
+        <collision name='c'><geometry><box><size>7.0 7.6 0.01</size></box></geometry></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><box><size>7.0 7.6 0.01</size></box></geometry>
+          <material><ambient>0.75 0.85 0.95 0.3</ambient><diffuse>0.75 0.85 0.95 0.3</diffuse></material>
+          <transparency>0.75</transparency>
+        </visual>
+        <pose>2.5 0 2.53 0 0 0</pose>
+      </link>
+    </model>
+    <model name='strawberry_plant1'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>0.45 -2.25 0 0 0 3.1371 </pose>
+    </model>
+    <model name='strawberry_plant2'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>0.85 -2.25 0 0 0 3.7793 </pose>
+    </model>
+    <model name='strawberry_plant3'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>1.25 -2.25 0 0 0 0.1803 </pose>
+    </model>
+    <model name='strawberry_plant4'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>1.65 -2.25 0 0 0 1.9458 </pose>
+    </model>
+    <model name='strawberry_plant5'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>2.05 -2.25 0 0 0 2.4117 </pose>
+    </model>
+    <model name='strawberry_plant6'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>2.45 -2.25 0 0 0 0.6231 </pose>
+    </model>
+    <model name='strawberry_plant7'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>2.85 -2.25 0 0 0 5.9585 </pose>
+    </model>
+    <model name='strawberry_plant8'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>3.25 -2.25 0 0 0 3.9074 </pose>
+    </model>
+    <model name='strawberry_plant9'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>3.65 -2.25 0 0 0 1.1003 </pose>
+    </model>
+    <model name='strawberry_plant10'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>4.05 -2.25 0 0 0 4.6601 </pose>
+    </model>
+    <model name='strawberry_plant11'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>4.45 -2.25 0 0 0 0.2944 </pose>
+    </model>
+    <model name='strawberry_plant12'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>4.85 -2.25 0 0 0 2.8874 </pose>
+    </model>
+    <model name='strawberry_plant13'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>5.25 -2.25 0 0 0 5.5021 </pose>
+    </model>
+    <model name='strawberry_plant14'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>5.65 -2.25 0 0 0 0.8078 </pose>
+    </model>
+    <model name='strawberry_plant15'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>0.45 -0.75 0 0 0 3.1371 </pose>
+    </model>
+    <model name='strawberry_plant16'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>0.85 -0.75 0 0 0 3.7793 </pose>
+    </model>
+    <model name='strawberry_plant17'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>1.25 -0.75 0 0 0 0.1803 </pose>
+    </model>
+    <model name='strawberry_plant18'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>1.65 -0.75 0 0 0 1.9458 </pose>
+    </model>
+    <model name='strawberry_plant19'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>2.05 -0.75 0 0 0 2.4117 </pose>
+    </model>
+    <model name='strawberry_plant20'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>2.45 -0.75 0 0 0 0.6231 </pose>
+    </model>
+    <model name='strawberry_plant21'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>2.85 -0.75 0 0 0 5.9585 </pose>
+    </model>
+    <model name='strawberry_plant22'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>3.25 -0.75 0 0 0 3.9074 </pose>
+    </model>
+    <model name='strawberry_plant23'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>3.65 -0.75 0 0 0 1.1003 </pose>
+    </model>
+    <model name='strawberry_plant24'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>4.05 -0.75 0 0 0 4.6601 </pose>
+    </model>
+    <model name='strawberry_plant25'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>4.45 -0.75 0 0 0 0.2944 </pose>
+    </model>
+    <model name='strawberry_plant26'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>4.85 -0.75 0 0 0 2.8874 </pose>
+    </model>
+    <model name='strawberry_plant27'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>5.25 -0.75 0 0 0 5.5021 </pose>
+    </model>
+    <model name='strawberry_plant28'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>5.65 -0.75 0 0 0 0.8078 </pose>
+    </model>
+    <model name='strawberry_plant29'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>0.45 0.75 0 0 0 3.1371 </pose>
+    </model>
+    <model name='strawberry_plant30'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>0.85 0.75 0 0 0 3.7793 </pose>
+    </model>
+    <model name='strawberry_plant31'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>1.25 0.75 0 0 0 0.1803 </pose>
+    </model>
+    <model name='strawberry_plant32'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>1.65 0.75 0 0 0 1.9458 </pose>
+    </model>
+    <model name='strawberry_plant33'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>2.05 0.75 0 0 0 2.4117 </pose>
+    </model>
+    <model name='strawberry_plant34'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>2.45 0.75 0 0 0 0.6231 </pose>
+    </model>
+    <model name='strawberry_plant35'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>2.85 0.75 0 0 0 5.9585 </pose>
+    </model>
+    <model name='strawberry_plant36'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>3.25 0.75 0 0 0 3.9074 </pose>
+    </model>
+    <model name='strawberry_plant37'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>3.65 0.75 0 0 0 1.1003 </pose>
+    </model>
+    <model name='strawberry_plant38'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>4.05 0.75 0 0 0 4.6601 </pose>
+    </model>
+    <model name='strawberry_plant39'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>4.45 0.75 0 0 0 0.2944 </pose>
+    </model>
+    <model name='strawberry_plant40'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>4.85 0.75 0 0 0 2.8874 </pose>
+    </model>
+    <model name='strawberry_plant41'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>5.25 0.75 0 0 0 5.5021 </pose>
+    </model>
+    <model name='strawberry_plant42'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>5.65 0.75 0 0 0 0.8078 </pose>
+    </model>
+    <model name='strawberry_plant43'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>0.45 2.25 0 0 0 3.1371 </pose>
+    </model>
+    <model name='strawberry_plant44'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>0.85 2.25 0 0 0 3.7793 </pose>
+    </model>
+    <model name='strawberry_plant45'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>1.25 2.25 0 0 0 0.1803 </pose>
+    </model>
+    <model name='strawberry_plant46'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>1.65 2.25 0 0 0 1.9458 </pose>
+    </model>
+    <model name='strawberry_plant47'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>2.05 2.25 0 0 0 2.4117 </pose>
+    </model>
+    <model name='strawberry_plant48'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>2.45 2.25 0 0 0 0.6231 </pose>
+    </model>
+    <model name='strawberry_plant49'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>2.85 2.25 0 0 0 5.9585 </pose>
+    </model>
+    <model name='strawberry_plant50'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>3.25 2.25 0 0 0 3.9074 </pose>
+    </model>
+    <model name='strawberry_plant51'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>3.65 2.25 0 0 0 1.1003 </pose>
+    </model>
+    <model name='strawberry_plant52'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>4.05 2.25 0 0 0 4.6601 </pose>
+    </model>
+    <model name='strawberry_plant53'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>4.45 2.25 0 0 0 0.2944 </pose>
+    </model>
+    <model name='strawberry_plant54'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>4.85 2.25 0 0 0 2.8874 </pose>
+    </model>
+    <model name='strawberry_plant55'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>5.25 2.25 0 0 0 5.5021 </pose>
+    </model>
+    <model name='strawberry_plant56'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='c'><geometry><sphere><radius>0.175</radius></sphere></geometry><pose>0 0 0 0 0 0</pose></collision>
+        <visual name='v'>
+          <cast_shadows>0</cast_shadows>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/plant/plant.obj</uri><scale>1.25 1.25 1.25</scale></mesh></geometry>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+      </link>
+      <pose>5.65 2.25 0 0 0 0.8078 </pose>
+    </model>
+<model name='pest1'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.39843 -2.24977 0.16015 0.00000 0.06434 -2.21215</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000039 0.000039 0.000039</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0080 0.0220 0.0050</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.39843 -2.24977 0.16015 0.00000 0.06434 -2.21215</pose>
+    </model>
+    
+
+<model name='pest2'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.78164 -2.19710 0.11298 0.00000 0.52416 0.76582</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0102 0.0099</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.78164 -2.19710 0.11298 0.00000 0.52416 0.76582</pose>
+    </model>
+    
+
+<model name='pest3'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.81698 -2.25523 0.16628 0.00000 0.18765 -2.27471</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0061 0.0024</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.81698 -2.25523 0.16628 0.00000 0.18765 -2.27471</pose>
+    </model>
+    
+
+<model name='pest4'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.05678 -2.34732 0.15124 0.00000 0.45837 0.30835</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000058 0.000058 0.000058</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0120 0.0330 0.0075</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.05678 -2.34732 0.15124 0.00000 0.45837 0.30835</pose>
+    </model>
+    
+
+<model name='pest5'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.36617 -2.12692 0.15537 0.00000 0.29181 -0.92190</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0034 0.0033</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.36617 -2.12692 0.15537 0.00000 0.29181 -0.92190</pose>
+    </model>
+    
+
+<model name='pest6'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.55860 -2.15715 0.18022 0.00000 0.48367 -2.33257</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0122 0.0049</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.55860 -2.15715 0.18022 0.00000 0.48367 -2.33257</pose>
+    </model>
+    
+
+<model name='pest7'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.75608 -2.16915 0.10831 0.00000 0.49797 -0.44015</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000058 0.000058 0.000058</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0120 0.0330 0.0075</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.75608 -2.16915 0.10831 0.00000 0.49797 -0.44015</pose>
+    </model>
+    
+
+<model name='pest8'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.96532 -2.29723 0.12022 0.00000 0.50072 -1.77721</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0034 0.0033</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.96532 -2.29723 0.12022 0.00000 0.50072 -1.77721</pose>
+    </model>
+    
+
+<model name='pest9'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.22308 -2.20906 0.13457 0.00000 0.28445 2.55182</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0122 0.0049</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.22308 -2.20906 0.13457 0.00000 0.28445 2.55182</pose>
+    </model>
+    
+
+<model name='pest10'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.37531 -2.16300 0.10169 0.00000 0.12991 3.11920</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000019 0.000019 0.000019</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0040 0.0110 0.0025</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.37531 -2.16300 0.10169 0.00000 0.12991 3.11920</pose>
+    </model>
+    
+
+<model name='pest11'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.62054 -2.32585 0.10547 0.00000 0.06703 2.17329</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0068 0.0066</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.62054 -2.32585 0.10547 0.00000 0.06703 2.17329</pose>
+    </model>
+    
+
+<model name='pest12'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.83650 -2.16334 0.13174 0.00000 0.09462 -2.05668</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0183 0.0073</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.83650 -2.16334 0.13174 0.00000 0.09462 -2.05668</pose>
+    </model>
+    
+
+<model name='pest13'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>3.11242 -2.28577 0.14663 0.00000 0.11360 1.50323</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000019 0.000019 0.000019</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0040 0.0110 0.0025</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>3.11242 -2.28577 0.14663 0.00000 0.11360 1.50323</pose>
+    </model>
+    
+
+<model name='pest14'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>3.36330 -2.22815 0.15984 0.00000 0.49788 -2.97230</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0068 0.0066</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>3.36330 -2.22815 0.15984 0.00000 0.49788 -2.97230</pose>
+    </model>
+    
+
+<model name='pest15'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.49129 -0.64539 0.10929 0.00000 0.05898 -1.30078</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0183 0.0073</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.49129 -0.64539 0.10929 0.00000 0.05898 -1.30078</pose>
+    </model>
+    
+
+<model name='pest16'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.56466 -0.74548 0.18529 0.00000 0.15861 -1.16124</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000039 0.000039 0.000039</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0080 0.0220 0.0050</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.56466 -0.74548 0.18529 0.00000 0.15861 -1.16124</pose>
+    </model>
+    
+
+<model name='pest17'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.95265 -0.75859 0.19410 0.00000 0.22034 -0.40211</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0102 0.0099</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.95265 -0.75859 0.19410 0.00000 0.22034 -0.40211</pose>
+    </model>
+    
+
+<model name='pest18'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.10850 -0.81827 0.10400 0.00000 0.08372 -0.60295</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0061 0.0024</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.10850 -0.81827 0.10400 0.00000 0.08372 -0.60295</pose>
+    </model>
+    
+
+<model name='pest19'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.36495 -0.80128 0.17418 0.00000 0.32290 1.01458</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000019 0.000019 0.000019</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0040 0.0110 0.0025</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.36495 -0.80128 0.17418 0.00000 0.32290 1.01458</pose>
+    </model>
+    
+
+<model name='pest20'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.56984 -0.85036 0.19275 0.00000 0.12487 0.79250</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0068 0.0066</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.56984 -0.85036 0.19275 0.00000 0.12487 0.79250</pose>
+    </model>
+    
+
+<model name='pest21'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.72042 -0.73149 0.17863 0.00000 0.49735 1.62878</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0183 0.0073</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.72042 -0.73149 0.17863 0.00000 0.49735 1.62878</pose>
+    </model>
+    
+
+<model name='pest22'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.96259 -0.71662 0.11631 0.00000 0.54940 -2.23672</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000019 0.000019 0.000019</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0040 0.0110 0.0025</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.96259 -0.71662 0.11631 0.00000 0.54940 -2.23672</pose>
+    </model>
+    
+
+<model name='pest23'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.17133 -0.70155 0.10609 0.00000 0.48519 0.85678</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0068 0.0066</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.17133 -0.70155 0.10609 0.00000 0.48519 0.85678</pose>
+    </model>
+    
+
+<model name='pest24'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.37563 -0.74941 0.10787 0.00000 0.35549 -1.68601</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0183 0.0073</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.37563 -0.74941 0.10787 0.00000 0.35549 -1.68601</pose>
+    </model>
+    
+
+<model name='pest25'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.68257 -0.72120 0.15553 0.00000 0.36849 -1.10081</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000039 0.000039 0.000039</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0080 0.0220 0.0050</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.68257 -0.72120 0.15553 0.00000 0.36849 -1.10081</pose>
+    </model>
+    
+
+<model name='pest26'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.81143 -0.67154 0.11307 0.00000 0.20761 -0.65805</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0102 0.0099</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.81143 -0.67154 0.11307 0.00000 0.20761 -0.65805</pose>
+    </model>
+    
+
+<model name='pest27'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>3.18128 -0.66885 0.10862 0.00000 0.33075 2.91158</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0061 0.0024</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>3.18128 -0.66885 0.10862 0.00000 0.33075 2.91158</pose>
+    </model>
+    
+
+<model name='pest28'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>3.27258 -0.86576 0.10668 0.00000 0.45320 1.15218</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000039 0.000039 0.000039</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0080 0.0220 0.0050</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>3.27258 -0.86576 0.10668 0.00000 0.45320 1.15218</pose>
+    </model>
+    
+
+<model name='pest29'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.39833 0.76157 0.10493 0.00000 0.45094 1.37372</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0102 0.0099</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.39833 0.76157 0.10493 0.00000 0.45094 1.37372</pose>
+    </model>
+    
+
+<model name='pest30'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.67735 0.63782 0.12673 0.00000 0.44487 -1.57601</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0061 0.0024</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.67735 0.63782 0.12673 0.00000 0.44487 -1.57601</pose>
+    </model>
+    
+
+<model name='pest31'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.84954 0.78331 0.14978 0.00000 0.19291 0.66465</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000039 0.000039 0.000039</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0080 0.0220 0.0050</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.84954 0.78331 0.14978 0.00000 0.19291 0.66465</pose>
+    </model>
+    
+
+<model name='pest32'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.11602 0.84403 0.16226 0.00000 0.22863 1.47460</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0102 0.0099</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.11602 0.84403 0.16226 0.00000 0.22863 1.47460</pose>
+    </model>
+    
+
+<model name='pest33'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.34996 0.68695 0.14151 0.00000 0.32662 1.08917</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0061 0.0024</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.34996 0.68695 0.14151 0.00000 0.32662 1.08917</pose>
+    </model>
+    
+
+<model name='pest34'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.54585 0.83655 0.19794 0.00000 0.09803 -1.10004</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000058 0.000058 0.000058</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0120 0.0330 0.0075</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.54585 0.83655 0.19794 0.00000 0.09803 -1.10004</pose>
+    </model>
+    
+
+<model name='pest35'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.85797 0.76604 0.11549 0.00000 0.44963 1.78326</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0034 0.0033</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.85797 0.76604 0.11549 0.00000 0.44963 1.78326</pose>
+    </model>
+    
+
+<model name='pest36'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.06938 0.69369 0.17555 0.00000 0.19939 0.91022</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0122 0.0049</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.06938 0.69369 0.17555 0.00000 0.19939 0.91022</pose>
+    </model>
+    
+
+<model name='pest37'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.20993 0.67939 0.13848 0.00000 0.12662 2.36535</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000058 0.000058 0.000058</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0120 0.0330 0.0075</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.20993 0.67939 0.13848 0.00000 0.12662 2.36535</pose>
+    </model>
+    
+
+<model name='pest38'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.42659 0.64792 0.15596 0.00000 0.44147 -0.32752</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0034 0.0033</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.42659 0.64792 0.15596 0.00000 0.44147 -0.32752</pose>
+    </model>
+    
+
+<model name='pest39'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.73399 0.78483 0.15551 0.00000 0.45730 1.29148</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0122 0.0049</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.73399 0.78483 0.15551 0.00000 0.45730 1.29148</pose>
+    </model>
+    
+
+<model name='pest40'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.75775 0.75275 0.18813 0.00000 0.10415 2.36060</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000058 0.000058 0.000058</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0120 0.0330 0.0075</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.75775 0.75275 0.18813 0.00000 0.10415 2.36060</pose>
+    </model>
+    
+
+<model name='pest41'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>3.15175 0.78971 0.16193 0.00000 0.27745 -0.45005</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0034 0.0033</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>3.15175 0.78971 0.16193 0.00000 0.27745 -0.45005</pose>
+    </model>
+    
+
+<model name='pest42'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>3.38562 0.83886 0.16169 0.00000 0.25688 0.17755</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0122 0.0049</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>3.38562 0.83886 0.16169 0.00000 0.25688 0.17755</pose>
+    </model>
+    
+
+<model name='pest43'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.50652 2.31341 0.15120 0.00000 0.48105 -2.06570</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000058 0.000058 0.000058</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0120 0.0330 0.0075</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.50652 2.31341 0.15120 0.00000 0.48105 -2.06570</pose>
+    </model>
+    
+
+<model name='pest44'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.70739 2.26690 0.14598 0.00000 0.53723 -2.86364</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0034 0.0033</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.70739 2.26690 0.14598 0.00000 0.53723 -2.86364</pose>
+    </model>
+    
+
+<model name='pest45'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.76412 2.22099 0.11201 0.00000 0.25927 -1.83871</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0122 0.0049</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.76412 2.22099 0.11201 0.00000 0.25927 -1.83871</pose>
+    </model>
+    
+
+<model name='pest46'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.00925 2.22311 0.12880 0.00000 0.17771 2.30578</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000019 0.000019 0.000019</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0040 0.0110 0.0025</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.00925 2.22311 0.12880 0.00000 0.17771 2.30578</pose>
+    </model>
+    
+
+<model name='pest47'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.22968 2.29253 0.14055 0.00000 0.41874 2.95771</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0068 0.0066</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.22968 2.29253 0.14055 0.00000 0.41874 2.95771</pose>
+    </model>
+    
+
+<model name='pest48'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.57550 2.28968 0.13623 0.00000 0.30386 -2.69292</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0183 0.0073</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.57550 2.28968 0.13623 0.00000 0.30386 -2.69292</pose>
+    </model>
+    
+
+<model name='pest49'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.77855 2.29399 0.13860 0.00000 0.41964 0.69061</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000019 0.000019 0.000019</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0040 0.0110 0.0025</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.77855 2.29399 0.13860 0.00000 0.41964 0.69061</pose>
+    </model>
+    
+
+<model name='pest50'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.03093 2.26190 0.14520 0.00000 0.48743 2.60750</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0068 0.0066</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.03093 2.26190 0.14520 0.00000 0.48743 2.60750</pose>
+    </model>
+    
+
+<model name='pest51'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.26536 2.20264 0.19291 0.00000 0.25331 1.54612</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0183 0.0073</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.26536 2.20264 0.19291 0.00000 0.25331 1.54612</pose>
+    </model>
+    
+
+<model name='pest52'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.47150 2.30991 0.15752 0.00000 0.09321 1.02638</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000019 0.000019 0.000019</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0040 0.0110 0.0025</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.47150 2.30991 0.15752 0.00000 0.09321 1.02638</pose>
+    </model>
+    
+
+<model name='pest53'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.74726 2.19281 0.14480 0.00000 0.10869 2.52893</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0068 0.0066</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.74726 2.19281 0.14480 0.00000 0.10869 2.52893</pose>
+    </model>
+    
+
+<model name='pest54'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.98589 2.22608 0.15940 0.00000 0.38670 -0.79621</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0183 0.0073</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.98589 2.22608 0.15940 0.00000 0.38670 -0.79621</pose>
+    </model>
+    
+
+<model name='pest55'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>3.07536 2.30455 0.17207 0.00000 0.21249 1.20377</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000019 0.000019 0.000019</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0040 0.0110 0.0025</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>3.07536 2.30455 0.17207 0.00000 0.21249 1.20377</pose>
+    </model>
+    
+
+<model name='pest56'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>3.22914 2.27684 0.19676 0.00000 0.13305 -0.08067</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0068 0.0066</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>3.22914 2.27684 0.19676 0.00000 0.13305 -0.08067</pose>
+    </model>
+    
+
+<model name='pest57'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.50023 -2.27082 0.14886 0.00000 0.21598 -2.08401</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0183 0.0073</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.50023 -2.27082 0.14886 0.00000 0.21598 -2.08401</pose>
+    </model>
+    
+
+<model name='pest58'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.59474 -2.19457 0.11272 0.00000 0.06619 -0.68297</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000039 0.000039 0.000039</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0080 0.0220 0.0050</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.59474 -2.19457 0.11272 0.00000 0.06619 -0.68297</pose>
+    </model>
+    
+
+<model name='pest59'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.79816 -2.26091 0.19000 0.00000 0.50581 2.74134</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0102 0.0099</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.79816 -2.26091 0.19000 0.00000 0.50581 2.74134</pose>
+    </model>
+    
+
+<model name='pest60'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.99913 -2.23430 0.15238 0.00000 0.24866 -0.63118</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0061 0.0024</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.99913 -2.23430 0.15238 0.00000 0.24866 -0.63118</pose>
+    </model>
+    
+
+<model name='pest61'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.34321 -2.29170 0.12460 0.00000 0.06467 -0.21062</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000039 0.000039 0.000039</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0080 0.0220 0.0050</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.34321 -2.29170 0.12460 0.00000 0.06467 -0.21062</pose>
+    </model>
+    
+
+<model name='pest62'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.45373 -2.20908 0.13641 0.00000 0.37926 -2.11835</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0102 0.0099</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.45373 -2.20908 0.13641 0.00000 0.37926 -2.11835</pose>
+    </model>
+    
+
+<model name='pest63'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.73570 -2.27250 0.15305 0.00000 0.48291 -0.52860</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0061 0.0024</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.73570 -2.27250 0.15305 0.00000 0.48291 -0.52860</pose>
+    </model>
+    
+
+<model name='pest64'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.10005 -2.23755 0.10273 0.00000 0.34928 -1.72009</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000039 0.000039 0.000039</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0080 0.0220 0.0050</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.10005 -2.23755 0.10273 0.00000 0.34928 -1.72009</pose>
+    </model>
+    
+
+<model name='pest65'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.24200 -2.21688 0.13747 0.00000 0.21857 0.40082</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0102 0.0099</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.24200 -2.21688 0.13747 0.00000 0.21857 0.40082</pose>
+    </model>
+    
+
+<model name='pest66'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.35034 -2.16041 0.11842 0.00000 0.33902 -3.12803</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0061 0.0024</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.35034 -2.16041 0.11842 0.00000 0.33902 -3.12803</pose>
+    </model>
+    
+
+<model name='pest67'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.61940 -2.18193 0.13874 0.00000 0.07540 0.34065</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000058 0.000058 0.000058</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0120 0.0330 0.0075</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.61940 -2.18193 0.13874 0.00000 0.07540 0.34065</pose>
+    </model>
+    
+
+<model name='pest68'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.86968 -2.34617 0.19575 0.00000 0.22737 0.98200</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0034 0.0033</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.86968 -2.34617 0.19575 0.00000 0.22737 0.98200</pose>
+    </model>
+    
+
+<model name='pest69'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>3.10738 -2.17213 0.18893 0.00000 0.42295 2.78212</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0122 0.0049</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>3.10738 -2.17213 0.18893 0.00000 0.42295 2.78212</pose>
+    </model>
+    
+
+<model name='pest70'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>3.40896 -2.30647 0.11280 0.00000 0.05786 -1.89383</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000058 0.000058 0.000058</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0120 0.0330 0.0075</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>3.40896 -2.30647 0.11280 0.00000 0.05786 -1.89383</pose>
+    </model>
+    
+
+<model name='pest71'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.42056 -0.82125 0.14385 0.00000 0.30667 1.63986</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0034 0.0033</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.42056 -0.82125 0.14385 0.00000 0.30667 1.63986</pose>
+    </model>
+    
+
+<model name='pest72'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.64982 -0.79173 0.10487 0.00000 0.17432 1.39659</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0122 0.0049</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.64982 -0.79173 0.10487 0.00000 0.17432 1.39659</pose>
+    </model>
+    
+
+<model name='pest73'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>0.80597 -0.69311 0.12946 0.00000 0.46405 -1.41527</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000039 0.000039 0.000039</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0080 0.0220 0.0050</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>0.80597 -0.69311 0.12946 0.00000 0.46405 -1.41527</pose>
+    </model>
+    
+
+<model name='pest74'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.11073 -0.70720 0.10212 0.00000 0.45535 -2.37335</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0102 0.0099</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.11073 -0.70720 0.10212 0.00000 0.45535 -2.37335</pose>
+    </model>
+    
+
+<model name='pest75'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.35942 -0.62578 0.13061 0.00000 0.34260 -1.20506</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0061 0.0024</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.35942 -0.62578 0.13061 0.00000 0.34260 -1.20506</pose>
+    </model>
+    
+
+<model name='pest76'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.60880 -0.70485 0.13891 0.00000 0.06262 -1.73437</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000058 0.000058 0.000058</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0120 0.0330 0.0075</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.60880 -0.70485 0.13891 0.00000 0.06262 -1.73437</pose>
+    </model>
+    
+
+<model name='pest77'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.74658 -0.63042 0.12709 0.00000 0.38963 2.40585</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.010000 0.010000 0.010000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0100 0.0034 0.0033</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.74658 -0.63042 0.12709 0.00000 0.38963 2.40585</pose>
+    </model>
+    
+
+<model name='pest78'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>1.94250 -0.70328 0.17147 0.00000 0.44607 0.71499</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0122 0.0049</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.94250 -0.70328 0.17147 0.00000 0.44607 0.71499</pose>
+    </model>
+    
+
+<model name='pest79'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.23366 -0.69912 0.17580 0.00000 0.40341 2.48989</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000019 0.000019 0.000019</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0040 0.0110 0.0025</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.23366 -0.69912 0.17580 0.00000 0.40341 2.48989</pose>
+    </model>
+    
+
+<model name='pest80'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.33304 -0.69766 0.11333 0.00000 0.49524 1.22863</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0068 0.0066</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.33304 -0.69766 0.11333 0.00000 0.49524 1.22863</pose>
+    </model>
+    
+
+<model name='pest81'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.61186 -0.83358 0.13851 0.00000 0.22164 0.47400</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0183 0.0073</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.61186 -0.83358 0.13851 0.00000 0.22164 0.47400</pose>
+    </model>
+    
+
+<model name='pest82'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>2.84872 -0.83069 0.19361 0.00000 0.47365 -0.70704</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/caterpillar/source/caterpillar_light.obj</uri><scale>0.000019 0.000019 0.000019</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0040 0.0110 0.0025</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>2.84872 -0.83069 0.19361 0.00000 0.47365 -0.70704</pose>
+    </model>
+    
+
+<model name='pest83'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>3.15589 -0.78262 0.13946 0.00000 0.45012 -2.55888</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/green_caterpillar/green_caterpillar_light.obj</uri><scale>0.020000 0.020000 0.020000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0200 0.0068 0.0066</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>3.15589 -0.78262 0.13946 0.00000 0.45012 -2.55888</pose>
+    </model>
+    
+
+<model name='pest84'>
+      <link name='link'>
+        <inertial><mass>0.01</mass><inertia><ixx>1e-6</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-6</iyy><iyz>0</iyz><izz>1e-6</izz></inertia><pose>3.22982 -0.75821 0.18088 0.00000 0.48881 -2.18241</pose></inertial>
+        <visual name='visual'>
+          <geometry><mesh><uri>file://@SIM_GAZEBO@/meshes/monarch_larva/monarch_larva.obj</uri><scale>0.030000 0.030000 0.030000</scale></mesh></geometry>
+          <pose>0 0 0 0 0 0</pose>
+        </visual>
+        <collision name='collision'><geometry><box><size>0.0300 0.0183 0.0073</size></box></geometry></collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>3.22982 -0.75821 0.18088 0.00000 0.48881 -2.18241</pose>
+    </model>
+    <gui fullscreen='0'>
+      <camera name='user_camera'>
+        <pose>2.72 -1.3 2.7 0 0.574705 3.08818</pose>
+        <view_controller>orbit</view_controller>
+        <projection_type>perspective</projection_type>
+      </camera>
+    </gui>
+  </world>
+</sdf>
+
+

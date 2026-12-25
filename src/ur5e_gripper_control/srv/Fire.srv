@@ -1,0 +1,4 @@
+# true=开火 false=停火
+bool on
+---
+bool success

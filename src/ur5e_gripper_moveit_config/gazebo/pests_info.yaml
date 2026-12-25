@@ -1,0 +1,571 @@
+pest1:
+  collision:
+  - 0.008
+  - 0.022
+  - 0.005
+  scale: 3.9e-05
+pest10:
+  collision:
+  - 0.004
+  - 0.011
+  - 0.0025
+  scale: 1.9e-05
+pest11:
+  collision:
+  - 0.0200
+  - 0.0068
+  - 0.0066
+  scale: 0.02
+pest12:
+  collision:
+  - 0.0300
+  - 0.0183
+  - 0.0073
+  scale: 0.03
+pest13:
+  collision:
+  - 0.004
+  - 0.011
+  - 0.0025
+  scale: 1.9e-05
+pest14:
+  collision:
+  - 0.0200
+  - 0.0068
+  - 0.0066
+  scale: 0.02
+pest15:
+  collision:
+  - 0.0300
+  - 0.0183
+  - 0.0073
+  scale: 0.03
+pest16:
+  collision:
+  - 0.008
+  - 0.022
+  - 0.005
+  scale: 3.9e-05
+pest17:
+  collision:
+  - 0.0300
+  - 0.0102
+  - 0.0099
+  scale: 0.03
+pest18:
+  collision:
+  - 0.0100
+  - 0.0061
+  - 0.0024
+  scale: 0.01
+pest19:
+  collision:
+  - 0.004
+  - 0.011
+  - 0.0025
+  scale: 1.9e-05
+pest2:
+  collision:
+  - 0.0300
+  - 0.0102
+  - 0.0099
+  scale: 0.03
+pest20:
+  collision:
+  - 0.0200
+  - 0.0068
+  - 0.0066
+  scale: 0.02
+pest21:
+  collision:
+  - 0.0300
+  - 0.0183
+  - 0.0073
+  scale: 0.03
+pest22:
+  collision:
+  - 0.004
+  - 0.011
+  - 0.0025
+  scale: 1.9e-05
+pest23:
+  collision:
+  - 0.0200
+  - 0.0068
+  - 0.0066
+  scale: 0.02
+pest24:
+  collision:
+  - 0.0300
+  - 0.0183
+  - 0.0073
+  scale: 0.03
+pest25:
+  collision:
+  - 0.008
+  - 0.022
+  - 0.005
+  scale: 3.9e-05
+pest26:
+  collision:
+  - 0.0300
+  - 0.0102
+  - 0.0099
+  scale: 0.03
+pest27:
+  collision:
+  - 0.0100
+  - 0.0061
+  - 0.0024
+  scale: 0.01
+pest28:
+  collision:
+  - 0.008
+  - 0.022
+  - 0.005
+  scale: 3.9e-05
+pest29:
+  collision:
+  - 0.0300
+  - 0.0102
+  - 0.0099
+  scale: 0.03
+pest3:
+  collision:
+  - 0.0100
+  - 0.0061
+  - 0.0024
+  scale: 0.01
+pest30:
+  collision:
+  - 0.0100
+  - 0.0061
+  - 0.0024
+  scale: 0.01
+pest31:
+  collision:
+  - 0.008
+  - 0.022
+  - 0.005
+  scale: 3.9e-05
+pest32:
+  collision:
+  - 0.0300
+  - 0.0102
+  - 0.0099
+  scale: 0.03
+pest33:
+  collision:
+  - 0.0100
+  - 0.0061
+  - 0.0024
+  scale: 0.01
+pest34:
+  collision:
+  - 0.012
+  - 0.033
+  - 0.0075
+  scale: 5.8e-05
+pest35:
+  collision:
+  - 0.0100
+  - 0.0034
+  - 0.0033
+  scale: 0.01
+pest36:
+  collision:
+  - 0.0200
+  - 0.0122
+  - 0.0049
+  scale: 0.02
+pest37:
+  collision:
+  - 0.012
+  - 0.033
+  - 0.0075
+  scale: 5.8e-05
+pest38:
+  collision:
+  - 0.0100
+  - 0.0034
+  - 0.0033
+  scale: 0.01
+pest39:
+  collision:
+  - 0.0200
+  - 0.0122
+  - 0.0049
+  scale: 0.02
+pest4:
+  collision:
+  - 0.012
+  - 0.033
+  - 0.0075
+  scale: 5.8e-05
+pest40:
+  collision:
+  - 0.012
+  - 0.033
+  - 0.0075
+  scale: 5.8e-05
+pest41:
+  collision:
+  - 0.0100
+  - 0.0034
+  - 0.0033
+  scale: 0.01
+pest42:
+  collision:
+  - 0.0200
+  - 0.0122
+  - 0.0049
+  scale: 0.02
+pest43:
+  collision:
+  - 0.012
+  - 0.033
+  - 0.0075
+  scale: 5.8e-05
+pest44:
+  collision:
+  - 0.0100
+  - 0.0034
+  - 0.0033
+  scale: 0.01
+pest45:
+  collision:
+  - 0.0200
+  - 0.0122
+  - 0.0049
+  scale: 0.02
+pest46:
+  collision:
+  - 0.004
+  - 0.011
+  - 0.0025
+  scale: 1.9e-05
+pest47:
+  collision:
+  - 0.0200
+  - 0.0068
+  - 0.0066
+  scale: 0.02
+pest48:
+  collision:
+  - 0.0300
+  - 0.0183
+  - 0.0073
+  scale: 0.03
+pest49:
+  collision:
+  - 0.004
+  - 0.011
+  - 0.0025
+  scale: 1.9e-05
+pest5:
+  collision:
+  - 0.0100
+  - 0.0034
+  - 0.0033
+  scale: 0.01
+pest50:
+  collision:
+  - 0.0200
+  - 0.0068
+  - 0.0066
+  scale: 0.02
+pest51:
+  collision:
+  - 0.0300
+  - 0.0183
+  - 0.0073
+  scale: 0.03
+pest52:
+  collision:
+  - 0.004
+  - 0.011
+  - 0.0025
+  scale: 1.9e-05
+pest53:
+  collision:
+  - 0.0200
+  - 0.0068
+  - 0.0066
+  scale: 0.02
+pest54:
+  collision:
+  - 0.0300
+  - 0.0183
+  - 0.0073
+  scale: 0.03
+pest55:
+  collision:
+  - 0.004
+  - 0.011
+  - 0.0025
+  scale: 1.9e-05
+pest56:
+  collision:
+  - 0.0200
+  - 0.0068
+  - 0.0066
+  scale: 0.02
+pest57:
+  collision:
+  - 0.0300
+  - 0.0183
+  - 0.0073
+  scale: 0.03
+pest58:
+  collision:
+  - 0.008
+  - 0.022
+  - 0.005
+  scale: 3.9e-05
+pest59:
+  collision:
+  - 0.0300
+  - 0.0102
+  - 0.0099
+  scale: 0.03
+pest6:
+  collision:
+  - 0.0200
+  - 0.0122
+  - 0.0049
+  scale: 0.02
+pest60:
+  collision:
+  - 0.0100
+  - 0.0061
+  - 0.0024
+  scale: 0.01
+pest61:
+  collision:
+  - 0.008
+  - 0.022
+  - 0.005
+  scale: 3.9e-05
+pest62:
+  collision:
+  - 0.0300
+  - 0.0102
+  - 0.0099
+  scale: 0.03
+pest63:
+  collision:
+  - 0.0100
+  - 0.0061
+  - 0.0024
+  scale: 0.01
+pest64:
+  collision:
+  - 0.008
+  - 0.022
+  - 0.005
+  scale: 3.9e-05
+pest65:
+  collision:
+  - 0.0300
+  - 0.0102
+  - 0.0099
+  scale: 0.03
+pest66:
+  collision:
+  - 0.0100
+  - 0.0061
+  - 0.0024
+  scale: 0.01
+pest67:
+  collision:
+  - 0.012
+  - 0.033
+  - 0.0075
+  scale: 5.8e-05
+pest68:
+  collision:
+  - 0.0100
+  - 0.0034
+  - 0.0033
+  scale: 0.01
+pest69:
+  collision:  # 2026-09-10 修正#2 (长轴错位): 旧值 0.008/0.022/0.005 沿用【棕】caterpillar_light
+              # 盒(长轴Y), 但本虫渲染 monarch_larva.obj@0.020 (顶点PCA主轴X, 偏离0.5°) ->
+              # collect_dataset 投影的 GT 框绕 Z 错 90°, 垂直于虫体.
+              # 新值 = monarch AABB x 0.020, 与 make_collect_env 给 pest102 的完全一致.
+  - 0.0200
+  - 0.0122
+  - 0.0049
+  scale: 0.02
+pest7:
+  collision:
+  - 0.012
+  - 0.033
+  - 0.0075
+  scale: 5.8e-05
+pest70:
+  collision:
+  - 0.012
+  - 0.033
+  - 0.0075
+  scale: 5.8e-05
+pest71:
+  collision:
+  - 0.0100
+  - 0.0034
+  - 0.0033
+  scale: 0.01
+pest72:
+  collision:
+  - 0.0200
+  - 0.0122
+  - 0.0049
+  scale: 0.02
+pest73:
+  collision:
+  - 0.008
+  - 0.022
+  - 0.005
+  scale: 3.9e-05
+pest74:
+  collision:
+  - 0.0300
+  - 0.0102
+  - 0.0099
+  scale: 0.03
+pest75:
+  collision:
+  - 0.0100
+  - 0.0061
+  - 0.0024
+  scale: 0.01
+pest76:
+  collision:
+  - 0.012
+  - 0.033
+  - 0.0075
+  scale: 5.8e-05
+pest77:
+  collision:
+  - 0.0100
+  - 0.0034
+  - 0.0033
+  scale: 0.01
+pest78:
+  collision:
+  - 0.0200
+  - 0.0122
+  - 0.0049
+  scale: 0.02
+pest79:
+  collision:
+  - 0.004
+  - 0.011
+  - 0.0025
+  scale: 1.9e-05
+pest8:
+  collision:
+  - 0.0100
+  - 0.0034
+  - 0.0033
+  scale: 0.01
+pest80:
+  collision:
+  - 0.0200
+  - 0.0068
+  - 0.0066
+  scale: 0.02
+pest81:
+  collision:
+  - 0.0300
+  - 0.0183
+  - 0.0073
+  scale: 0.03
+pest82:
+  collision:
+  - 0.004
+  - 0.011
+  - 0.0025
+  scale: 1.9e-05
+pest83:
+  collision:
+  - 0.0200
+  - 0.0068
+  - 0.0066
+  scale: 0.02
+pest84:
+  collision:
+  - 0.0300
+  - 0.0183
+  - 0.0073
+  scale: 0.03
+pest9:
+  collision:
+  - 0.0200
+  - 0.0122
+  - 0.0049
+  scale: 0.02
+
+# ---- Step0a tight-box collector ids (v10 collect world only) ----
+pest101:
+  collision:
+  - 0.0100
+  - 0.0061
+  - 0.0024
+  scale: 0.02  # tight-box collector id (Step0a); collision in link frame = body center
+
+pest104:
+  collision:
+  - 0.0100
+  - 0.0034
+  - 0.0033
+  scale: 0.02  # tight-box collector id (Step0a); collision in link frame = body center
+
+pest107:
+  collision:
+  - 0.0039
+  - 0.0100
+  - 0.0019
+  scale: 0.02  # tight-box collector id (Step0a); collision in link frame = body center
+
+pest105:
+  collision:
+  - 0.0200
+  - 0.0068
+  - 0.0066
+  scale: 0.02  # tight-box collector id (Step0a); collision in link frame = body center
+
+pest102:
+  collision:
+  - 0.0200
+  - 0.0122
+  - 0.0049
+  scale: 0.02  # tight-box collector id (Step0a); collision in link frame = body center
+
+pest108:
+  collision:
+  - 0.0077
+  - 0.0200
+  - 0.0039
+  scale: 0.02  # tight-box collector id (Step0a); collision in link frame = body center
+
+pest106:
+  collision:
+  - 0.0300
+  - 0.0102
+  - 0.0099
+  scale: 0.02  # tight-box collector id (Step0a); collision in link frame = body center
+
+pest103:
+  collision:
+  - 0.0300
+  - 0.0183
+  - 0.0073
+  scale: 0.02  # tight-box collector id (Step0a); collision in link frame = body center
+
+pest109:
+  collision:
+  - 0.0116
+  - 0.0300
+  - 0.0058
+  scale: 0.02  # tight-box collector id (Step0a); collision in link frame = body center

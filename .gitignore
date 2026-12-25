@@ -1,0 +1,10 @@
+/runs/
+/build/
+/install/
+/log/
+__pycache__/
+*.pyc
+.venv/
+.env
+*.pem
+*.key

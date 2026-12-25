@@ -1,0 +1,11 @@
+# 笛卡尔空间轨迹规划：tool0 在 base_link 系下的一系列位姿 waypoints。
+# 用于巡视的球面螺旋轨迹（每个 waypoint 的相机光轴对准半球心，
+# 由 patrol 转成 tool0 位姿），MoveIt computeCartesianPath 在相邻
+# waypoint 间按 eef_step 插值解 IK，返回整条路径可完成的 fraction。
+geometry_msgs/Pose[] waypoints
+float64 eef_step        # 笛卡尔插补步长 (m)，<=0 用默认 0.01
+bool avoid_collisions
+---
+bool success            # fraction > 0
+float64 fraction        # 完成的路径比例 [0,1]
+string message

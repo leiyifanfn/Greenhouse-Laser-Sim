@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="ur5e_gripper">
+
+    <xacro:arg name="initial_positions_file" default="$(find ur5e_gripper_moveit_config)/config/initial_positions.yaml"/>
+    <!-- 相机型号：zed_x（默认，Stereolabs ZED X）/ d435（RealSense D435 回退档） -->
+    <xacro:arg name="camera_model" default="zed_x"/>
+    <xacro:arg name="simulation_controllers_file" default="$(find ur5e_gripper_moveit_config)/config/ur5e_gripper_controllers.yaml"/>
+
+    <xacro:include filename="husky_base.urdf.xacro" />
+    <xacro:husky_base />
+
+    <xacro:include filename="single_ur5e_gripper.urdf.xacro" />
+    <xacro:ur5e_gripper name="ur" prefix="" parent="chassis_link" initial_positions_file="$(arg initial_positions_file)" camera_model="$(arg camera_model)">
+        <!-- UR5e 基座位于上安装板中心，底面离地 551 mm。 -->
+        <origin xyz="0 0 ${husky_plate_top-husky_axle_z}" rpy="0 0 0" />
+    </xacro:ur5e_gripper>
+
+    <gazebo reference="shoulder_pan_joint"><implicitSpringDamper>true</implicitSpringDamper><springStiffness>0</springStiffness><springDamping>500</springDamping></gazebo>
+    <gazebo reference="shoulder_lift_joint"><implicitSpringDamper>true</implicitSpringDamper><springStiffness>0</springStiffness><springDamping>500</springDamping></gazebo>
+    <gazebo reference="elbow_joint"><implicitSpringDamper>true</implicitSpringDamper><springStiffness>0</springStiffness><springDamping>500</springDamping></gazebo>
+    <gazebo reference="wrist_1_joint"><implicitSpringDamper>true</implicitSpringDamper><springStiffness>0</springStiffness><springDamping>200</springDamping></gazebo>
+    <gazebo reference="wrist_2_joint"><implicitSpringDamper>true</implicitSpringDamper><springStiffness>0</springStiffness><springDamping>200</springDamping></gazebo>
+    <gazebo reference="wrist_3_joint"><implicitSpringDamper>true</implicitSpringDamper><springStiffness>0</springStiffness><springDamping>200</springDamping></gazebo>
+
+    <gazebo>
+        <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+            <parameters>$(arg simulation_controllers_file)</parameters>
+        </plugin>
+    </gazebo>
+
+</robot>

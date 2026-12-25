@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>laser_beam_plugin</name>
+  <version>0.1.0</version>
+  <description>
+    Gazebo WorldPlugin drawing a red emissive laser beam between two world-frame
+    points. Visibility is driven by /laser_beam/visible; endpoints by
+    /laser_beam/from and /laser_beam/to (geometry_msgs/PointStamped). The beam
+    only appears when laser_kill_node decides the tip is at the aim pose
+    (50 mm standoff + beam aligned with target), and hides again on kill.
+  </description>
+  <maintainer email="lyf@todo.todo">lyf</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>gazebo_ros</depend>
+  <depend>gazebo_dev</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

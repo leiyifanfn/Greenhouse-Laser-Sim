@@ -1,0 +1,203 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  
+
+  <xacro:property name="M_PI" value="3.1415926535897931"/>
+  <xacro:property name="zed_baseline" value="0.120"/>   <!-- ZED X 双目基线 120mm -->
+
+  <xacro:macro name="zed_x_camera" params="parent *origin name:=camera">
+    <!-- 机壳用实物 CAD 外包盒，长边沿 +Y，单独设置相对光学中心的偏移。 -->
+    <joint name="${name}_joint" type="fixed">
+      <xacro:insert_block name="origin"/>
+      <parent link="${parent}"/>
+      <child link="zed_camera_center"/>
+    </joint>
+    <xacro:property name="zed_case_xyz" value="-0.0154708212648448 0 8.00352389675359e-05"/>
+    <xacro:property name="zed_case_size" value="0.0474676425296909 0.163552357759234 0.0320180834379351"/>
+    <link name="zed_camera_center">
+      <visual>
+        <origin xyz="${zed_case_xyz}" rpy="0 0 0"/>
+        <geometry><box size="${zed_case_size}"/></geometry>
+        <material name="zed_camera_dark">
+          <color rgba="0.15 0.15 0.15 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="${zed_case_xyz}" rpy="0 0 0"/>
+        <geometry><box size="${zed_case_size}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.5"/>
+        <origin xyz="${zed_case_xyz}"/>
+        <inertia ixx="0.0005" ixy="0.0" ixz="0.0" iyy="0.0012" iyz="0.0" izz="0.0012"/>
+      </inertial>
+    </link>
+
+    <!-- 左目几何参考，渲染使用中心光学帧。 -->
+    <joint name="${name}_left_joint" type="fixed">
+      <origin xyz="0 ${zed_baseline/2} 0" rpy="0 0 0"/>
+      <parent link="zed_camera_center"/>
+      <child link="zed_left_camera_frame"/>
+    </joint>
+    <link name="zed_left_camera_frame"/>
+
+    <joint name="${name}_left_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="zed_left_camera_frame"/>
+      <child link="zed_left_camera_optical_frame"/>
+    </joint>
+    <link name="zed_left_camera_optical_frame"/>
+
+    
+    <joint name="${name}_center_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="zed_camera_center"/>
+      <child link="zed_camera_center_optical_frame"/>
+    </joint>
+    <link name="zed_camera_center_optical_frame"/>
+
+    <!-- 右目（仅占位，模拟立体关系，下游不用） -->
+    <joint name="${name}_right_joint" type="fixed">
+      <origin xyz="0 ${-zed_baseline/2} 0" rpy="0 0 0"/>
+      <parent link="zed_camera_center"/>
+      <child link="zed_right_camera_frame"/>
+    </joint>
+    <link name="zed_right_camera_frame"/>
+
+    <joint name="${name}_right_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="zed_right_camera_frame"/>
+      <child link="zed_right_camera_optical_frame"/>
+    </joint>
+    <link name="zed_right_camera_optical_frame"/>
+
+    <!-- RGB 与深度共用双目中心，消息使用中心光学帧。 -->
+    <gazebo reference="zed_camera_center">
+      <self_collide>0</self_collide>
+      <enable_wind>0</enable_wind>
+      <kinematic>0</kinematic>
+      <gravity>1</gravity>
+      <mu2>1</mu2>
+      <fdir1>0 0 0</fdir1>
+      <kp>1e+13</kp>
+      <kd>1</kd>
+
+      <sensor name="${name}color" type="camera">
+        <camera name="${name}">
+          <horizontal_fov>1.9199</horizontal_fov>
+          <image>
+            <width>1920</width>
+            <height>1080</height>
+            <format>RGB_INT8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>20</far>
+          </clip>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.007</stddev>
+          </noise>
+        </camera>
+        <always_on>1</always_on>
+        <update_rate>30</update_rate>
+        <visualize>0</visualize>
+      </sensor>
+
+      <sensor name="${name}ired1" type="camera">
+        <camera name="${name}">
+          <horizontal_fov>1.9199</horizontal_fov>
+          <image>
+            <width>1920</width>
+            <height>1080</height>
+            <format>L_INT8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>20</far>
+          </clip>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.05</stddev>
+          </noise>
+        </camera>
+        <always_on>1</always_on>
+        <update_rate>1</update_rate>
+        <visualize>0</visualize>
+      </sensor>
+
+      <sensor name="${name}ired2" type="camera">
+        <camera name="${name}">
+          <horizontal_fov>1.9199</horizontal_fov>
+          <image>
+            <width>1920</width>
+            <height>1080</height>
+            <format>L_INT8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>20</far>
+          </clip>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.05</stddev>
+          </noise>
+        </camera>
+        <always_on>1</always_on>
+        <update_rate>1</update_rate>
+        <visualize>0</visualize>
+      </sensor>
+
+      <sensor name="${name}depth" type="depth">
+        <camera name="${name}">
+          <horizontal_fov>1.9199</horizontal_fov>
+          <image>
+            <width>1920</width>
+            <height>1080</height>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>20</far>
+          </clip>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.100</stddev>
+          </noise>
+        </camera>
+        <always_on>1</always_on>
+        <update_rate>30</update_rate>
+        <visualize>0</visualize>
+      </sensor>
+    </gazebo>
+
+    <gazebo>
+      <plugin name="zed_x_camera_plugin" filename="librealsense_gazebo_plugin.so">
+        <prefix>${name}</prefix>
+        <depthUpdateRate>30.0</depthUpdateRate>
+        <colorUpdateRate>30.0</colorUpdateRate>
+        <infraredUpdateRate>1.0</infraredUpdateRate>
+        <depthTopicName>zed/zed_node/depth/depth_registered</depthTopicName>
+        <depthCameraInfoTopicName>zed/zed_node/depth/camera_info</depthCameraInfoTopicName>
+        <colorTopicName>zed/zed_node/rgb/image_rect_color</colorTopicName>
+        <colorCameraInfoTopicName>zed/zed_node/rgb/camera_info</colorCameraInfoTopicName>
+        <infrared1TopicName>zed/zed_node/infra1/image_raw</infrared1TopicName>
+        <infrared1CameraInfoTopicName>zed/zed_node/infra1/camera_info</infrared1CameraInfoTopicName>
+        <infrared2TopicName>zed/zed_node/infra2/image_raw</infrared2TopicName>
+        <infrared2CameraInfoTopicName>zed/zed_node/infra2/camera_info</infrared2CameraInfoTopicName>
+        <colorOpticalframeName>zed_camera_center_optical_frame</colorOpticalframeName>
+        <depthOpticalframeName>zed_camera_center_optical_frame</depthOpticalframeName>
+        <infrared1OpticalframeName>zed_camera_center_optical_frame</infrared1OpticalframeName>
+        <infrared2OpticalframeName>zed_camera_center_optical_frame</infrared2OpticalframeName>
+        <rangeMinDepth>0.1</rangeMinDepth>
+        <rangeMaxDepth>20.0</rangeMaxDepth>
+        <pointCloud>true</pointCloud>
+        <pointCloudTopicName>zed/zed_node/point_cloud/cloud_registered</pointCloudTopicName>
+        <pointCloudCutoff>0.3</pointCloudCutoff>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+</robot>

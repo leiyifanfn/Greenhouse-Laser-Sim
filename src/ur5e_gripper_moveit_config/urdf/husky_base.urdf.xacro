@@ -1,0 +1,195 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- 88 件总装，长度单位 m。chassis_link 位于四轮轴心的中点。
+       车轮接地点到安装面为 0.551，随轮半径联动计算相对安装高度。 -->
+  <xacro:property name="husky_axle_z" value="0.168"/>
+  <xacro:property name="husky_plate_top" value="0.551"/>
+
+  <!-- 车体与支架均为固定在同一 link 的简化包络，避免引入额外关节。
+       碰撞盒与图形共用尺寸。方管按实心外廓，未展开孔、螺纹和紧固件。 -->
+  <xacro:macro name="husky_mount_box" params="part x y bottom sx sy sz">
+    <visual name="${part}">
+      <origin xyz="${x} ${y} ${bottom+sz/2-husky_axle_z}" rpy="0 0 0"/>
+      <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
+      <material name="husky_dark_grey"/>
+    </visual>
+    <collision name="${part}">
+      <origin xyz="${x} ${y} ${bottom+sz/2-husky_axle_z}" rpy="0 0 0"/>
+      <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
+    </collision>
+  </xacro:macro>
+
+  <xacro:macro name="husky_base">
+
+    <xacro:property name="wheel_radius" value="${husky_axle_z}"/>
+    <xacro:property name="wheel_width"  value="0.108"/>
+    <xacro:property name="wheel_mass"   value="2.0"/>
+    <xacro:property name="wheelbase"    value="0.512"/>
+    <xacro:property name="track_width"  value="0.555"/>
+    <!-- Engineering simulation values, not measured tire coefficients. -->
+    <xacro:property name="wheel_lateral_mu" value="0.2"/>
+    <xacro:property name="wheel_longitudinal_mu" value="0.7"/>
+    <!-- 质量与惯量保留原仿真假设。下列三项仅用于惯量估算。 -->
+    <xacro:property name="body_mass" value="150.0"/>
+    <xacro:property name="body_lx" value="0.987"/>
+    <xacro:property name="body_ly" value="0.663"/>
+    <xacro:property name="body_lz" value="0.28"/>
+
+    
+    <link name="base_footprint"/>
+
+    <joint name="base_footprint_joint" type="fixed">
+      <parent link="base_footprint"/>
+      <child link="chassis_link"/>
+      <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+    </joint>
+
+    <material name="husky_dark_grey"><color rgba="0.3 0.3 0.3 1.0"/></material>
+    <link name="chassis_link">
+      <!-- 地面为 Z=0。底壳是简化包络，PACS 顶板保留相对轮轴中点的偏置。 -->
+      <xacro:husky_mount_box part="chassis_shell" x="0" y="0" bottom="0.132" sx="0.812" sy="0.444" sz="0.2275"/>
+      
+      <xacro:husky_mount_box part="bumper_front_inner" x="0.418" y="0" bottom="0.2143" sx="0.024" sy="0.440" sz="0.0254"/>
+      <xacro:husky_mount_box part="bumper_front" x="0.46185" y="0" bottom="0.2143" sx="0.0637" sy="0.524756" sz="0.0254"/>
+      <xacro:husky_mount_box part="bumper_rear_inner" x="-0.418" y="0" bottom="0.2143" sx="0.024" sy="0.440" sz="0.0254"/>
+      <xacro:husky_mount_box part="bumper_rear" x="-0.46185" y="0" bottom="0.2143" sx="0.0637" sy="0.524756" sz="0.0254"/>
+      <xacro:husky_mount_box part="pacs" x="0.0483" y="0" bottom="0.3595" sx="0.67" sy="0.59" sz="0.00635"/>
+      <xacro:husky_mount_box part="bridge_rear" x="-0.08" y="0" bottom="0.36585" sx="0.04" sy="0.54" sz="0.04"/>
+      <xacro:husky_mount_box part="bridge_front" x="0.08" y="0" bottom="0.36585" sx="0.04" sy="0.54" sz="0.04"/>
+      <xacro:husky_mount_box part="post_rear_right" x="-0.08" y="-0.08" bottom="0.40585" sx="0.04" sy="0.04" sz="0.11715"/>
+      <xacro:husky_mount_box part="post_rear_left" x="-0.08" y="0.08" bottom="0.40585" sx="0.04" sy="0.04" sz="0.11715"/>
+      <xacro:husky_mount_box part="post_front_right" x="0.08" y="-0.08" bottom="0.40585" sx="0.04" sy="0.04" sz="0.11715"/>
+      <xacro:husky_mount_box part="post_front_left" x="0.08" y="0.08" bottom="0.40585" sx="0.04" sy="0.04" sz="0.11715"/>
+      <xacro:husky_mount_box part="ring_front" x="0.08" y="0" bottom="0.523" sx="0.04" sy="0.2" sz="0.008"/>
+      <xacro:husky_mount_box part="ring_rear" x="-0.08" y="0" bottom="0.523" sx="0.04" sy="0.2" sz="0.008"/>
+      <xacro:husky_mount_box part="ring_left" x="0" y="0.08" bottom="0.523" sx="0.12" sy="0.04" sz="0.008"/>
+      <xacro:husky_mount_box part="ring_right" x="0" y="-0.08" bottom="0.523" sx="0.12" sy="0.04" sz="0.008"/>
+      <xacro:husky_mount_box part="mount_plate" x="0" y="0" bottom="0.531" sx="0.22" sy="0.22" sz="0.02"/>
+      <inertial>
+        <mass value="${body_mass}"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <inertia
+          ixx="${body_mass*(body_ly*body_ly+body_lz*body_lz)/12.0}"
+          ixy="0" ixz="0"
+          iyy="${body_mass*(body_lx*body_lx+body_lz*body_lz)/12.0}"
+          iyz="0"
+          izz="${body_mass*(body_lx*body_lx+body_ly*body_ly)/12.0}"/>
+      </inertial>
+    </link>
+
+    <gazebo reference="chassis_link">
+      <material>Gazebo/DarkGrey</material>
+    </gazebo>
+
+    <!-- wheel macro：轮子接触参数照官方 diff_drive demo（kp=1e13 + maxVel + mu=1）。
+         driven=false 的轮子作为被动轮（无摩擦空转），仅前轮被 diff_drive 驱动。 -->
+    <xacro:macro name="husky_wheel" params="name x_pos y_pos driven">
+      <link name="${name}_link">
+        <visual>
+          <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+          <geometry>
+            <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+          </geometry>
+          <material name="wheel_black">
+            <color rgba="0.1 0.1 0.1 1.0"/>
+          </material>
+        </visual>
+        <collision>
+          <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+          <geometry>
+            <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+          </geometry>
+        </collision>
+        <inertial>
+          <mass value="${wheel_mass}"/>
+          <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+          <inertia
+            ixx="${wheel_mass*(3*wheel_radius*wheel_radius+wheel_width*wheel_width)/12.0}"
+            ixy="0" ixz="0"
+            iyy="${wheel_mass*(3*wheel_radius*wheel_radius+wheel_width*wheel_width)/12.0}"
+            iyz="0"
+            izz="${wheel_mass*wheel_radius*wheel_radius/2.0}"/>
+        </inertial>
+      </link>
+
+      <joint name="${name}_joint" type="continuous">
+        <parent link="chassis_link"/>
+        <child link="${name}_link"/>
+        <origin xyz="${x_pos} ${y_pos} 0" rpy="0 0 0"/>
+        <axis xyz="0 1 0"/>
+        <!-- 低阻尼、无摩擦：被动轮能自由滚动 -->
+        <dynamics damping="0.1"/>
+      </joint>
+
+      <gazebo reference="${name}_link">
+        <material>Gazebo/Black</material>
+        <mu1>${wheel_lateral_mu}</mu1>
+        <mu2>${wheel_longitudinal_mu}</mu2>
+        <!-- Cylinder local Z is the axle; keep friction axes wheel-relative. -->
+        <fdir1>0 0 1</fdir1>
+        
+        <kp>100000000.0</kp>
+        <kd>200000.0</kd>
+        <minDepth>0.01</minDepth>
+        <maxVel>0.05</maxVel>
+        <soft_erp>0.2</soft_erp>
+      </gazebo>
+    </xacro:macro>
+
+    <!-- 前轮（驱动轮） + 后轮（被动轮） -->
+    <xacro:husky_wheel name="front_left_wheel"  x_pos="${wheelbase/2}"  y_pos="${track_width/2}"  driven="true"/>
+    <xacro:husky_wheel name="front_right_wheel" x_pos="${wheelbase/2}"  y_pos="${-track_width/2}" driven="true"/>
+    <xacro:husky_wheel name="rear_left_wheel"   x_pos="${-wheelbase/2}" y_pos="${track_width/2}"  driven="false"/>
+    <xacro:husky_wheel name="rear_right_wheel"  x_pos="${-wheelbase/2}" y_pos="${-track_width/2}" driven="false"/>
+
+    <!-- 小车差速驱动：仅驱动前轮；里程计由前轮转动推算（默认 odometry_source=0）。
+         参数对齐官方 demo：max_wheel_torque 20、max_wheel_acceleration 1.0。 -->
+    <gazebo>
+      <plugin name="skid_steer_drive" filename="libgazebo_ros_diff_drive.so">
+        <update_rate>100.0</update_rate>
+
+        <left_joint>front_left_wheel_joint</left_joint>
+        <right_joint>front_right_wheel_joint</right_joint>
+
+        <wheel_separation>${track_width}</wheel_separation>
+        <wheel_diameter>${wheel_radius*2}</wheel_diameter>
+
+        <max_wheel_torque>60.0</max_wheel_torque>
+        <max_wheel_acceleration>2.0</max_wheel_acceleration>
+
+        <command_topic>cmd_vel</command_topic>
+        <odometry_topic>odom</odometry_topic>
+        <odometry_frame>odom</odometry_frame>
+        <robot_base_frame>base_footprint</robot_base_frame>
+
+        <publish_odom>true</publish_odom>
+        <publish_odom_tf>true</publish_odom_tf>
+        <publish_wheel_tf>true</publish_wheel_tf>
+      </plugin>
+      
+      <plugin name="rear_skid_steer_drive" filename="libgazebo_ros_diff_drive.so">
+        <update_rate>100.0</update_rate>
+
+        <left_joint>rear_left_wheel_joint</left_joint>
+        <right_joint>rear_right_wheel_joint</right_joint>
+
+        <wheel_separation>${track_width}</wheel_separation>
+        <wheel_diameter>${wheel_radius*2}</wheel_diameter>
+
+        <max_wheel_torque>60.0</max_wheel_torque>
+        <max_wheel_acceleration>2.0</max_wheel_acceleration>
+
+        <command_topic>cmd_vel</command_topic>
+        <odometry_topic>odom_rear</odometry_topic>
+        <odometry_frame>odom</odometry_frame>
+        <robot_base_frame>base_footprint</robot_base_frame>
+
+        <publish_odom>false</publish_odom>
+        <publish_odom_tf>false</publish_odom_tf>
+        <publish_wheel_tf>false</publish_wheel_tf>
+      </plugin>
+    </gazebo>
+
+  </xacro:macro>
+</robot>

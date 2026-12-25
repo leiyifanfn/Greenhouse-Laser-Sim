@@ -1,0 +1,17 @@
+laser_kill_node:
+  ros__parameters:
+    tip_frame: "laser_beam_tip"
+    child_prefix: "pest"
+    max_targets: 100
+    beam_radius: 0.025
+    beam_reach: 0.40
+    power: 12.0
+    damage_threshold: 1.0
+    damage_decay: 0.0
+    use_mass_model: true
+    lethal_energy_coeff: 2.0e5
+    length_ema_alpha: 0.5
+    beam_standoff: 0.30
+    beam_standoff_tol: 0.10
+    beam_align_tol_deg: 15.0
+    carry_refine_m: 0.03

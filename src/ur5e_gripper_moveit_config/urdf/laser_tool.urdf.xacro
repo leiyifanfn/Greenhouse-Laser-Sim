@@ -1,0 +1,126 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+<xacro:macro name="laser_tool" params="parent prefix">
+
+  <!-- 转接板 -->
+  <link name="${prefix}adapter_link">
+    <inertial>
+      <mass value="0.08"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file://$(find ur5e_gripper_moveit_config)/mesh/1.STL" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="adapter_material">
+        <color rgba="0.5 0.5 0.5 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file://$(find ur5e_gripper_moveit_config)/mesh/1.STL" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="${prefix}adapter_fixed_joint" type="fixed">
+    <parent link="${parent}"/>
+    <child link="${prefix}adapter_link"/>
+    <origin xyz="0.0315 0.0315 0" rpy="0 0 3.14159263537"/>
+  </joint>
+
+  <!-- ✅ 关键：阻止Gazebo合并fixed joint -->
+  <gazebo reference="${prefix}adapter_fixed_joint">
+    <disableFixedJointLumping>true</disableFixedJointLumping>
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="${prefix}adapter_link">
+    <material>Gazebo/Grey</material>
+  </gazebo>
+
+  <!-- 激光器本体 -->
+  <link name="${prefix}laser_link">
+    <inertial>
+      <mass value="0.08"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="0.00125" iyy="0.00125" izz="0.00032" ixy="0.0" ixz="0.0" iyz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry>
+        <mesh filename="file://$(find ur5e_gripper_moveit_config)/mesh/NPL45C-Solidworks.STL" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="laser_material">
+        <color rgba="1 0 0 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry>
+        <mesh filename="file://$(find ur5e_gripper_moveit_config)/mesh/NPL45C-Solidworks.STL" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="${prefix}laser_fixed_joint" type="fixed">
+    <parent link="${prefix}adapter_link"/>
+    <child link="${prefix}laser_link"/>
+    <origin xyz="0.062 0 0.03" rpy="0 -1.57079632679 -1.57079632679"/>
+  </joint>
+
+  <!-- ✅ 关键：阻止Gazebo合并fixed joint -->
+  <gazebo reference="${prefix}laser_fixed_joint">
+    <disableFixedJointLumping>true</disableFixedJointLumping>
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="${prefix}laser_link">
+    <material>Gazebo/Red</material>
+  </gazebo>
+
+  <!-- 激光出光坐标系（纯坐标系，无visual，不需要防合并） -->
+  <link name="${prefix}laser_beam_frame"/>
+  <joint name="${prefix}laser_beam_joint" type="fixed">
+    <parent link="${prefix}laser_link"/>
+    <child link="${prefix}laser_beam_frame"/>
+    <origin xyz="0 0 0.10" rpy="0 0 0"/>
+  </joint>
+
+  
+  <link name="${prefix}laser_beam_tip"/>
+  <joint name="${prefix}laser_beam_tip_joint" type="fixed">
+    <parent link="${prefix}laser_link"/>
+    <child link="${prefix}laser_beam_tip"/>
+    <origin xyz="0.2296 -0.0325 0.02735" rpy="0 1.57079632679 0"/>
+  </joint>
+
+  <!-- 激光束可视化（静态 URDF 圆柱已移除——光束改由 laser_beam_plugin
+       在 Gazebo 里动态绘制：tip 到达指定位姿（50mm+对准）才可见，
+       消杀完成后隐藏。保留 link/joint 与惯性，供 SRDF/装配引用。） -->
+  <link name="${prefix}laser_beam_visual">
+    <inertial>
+      <mass value="0.001"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="1e-6" iyy="1e-6" izz="1e-6" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <joint name="${prefix}laser_beam_visual_joint" type="fixed">
+    <parent link="${prefix}laser_link"/>
+    <child link="${prefix}laser_beam_visual"/>
+    <origin xyz="0.1796 -0.0325 0.02735" rpy="0 -1.57079632679 0"/>
+  </joint>
+
+  <!-- ✅ 关键：阻止Gazebo合并fixed joint -->
+  <gazebo reference="${prefix}laser_beam_visual_joint">
+    <disableFixedJointLumping>true</disableFixedJointLumping>
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="${prefix}laser_beam_visual">
+    <material>Gazebo/RedTransparent</material>
+  </gazebo>
+
+</xacro:macro>
+</robot>

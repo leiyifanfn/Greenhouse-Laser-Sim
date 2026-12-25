@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+<xacro:macro name="wrist_camera" params="parent camera_model:=zed_x">
+
+  
+
+  <!-- ===================== ZED X（默认） ===================== -->
+  <xacro:if value="${camera_model == 'zed_x'}">
+    <xacro:include filename="$(find ur5e_gripper_moveit_config)/urdf/zed_x_camera.urdf.xacro"/>
+    <xacro:zed_x_camera parent="${parent}" name="camera">
+      <!-- 88 件总装，按双目视场顶点中点定义相机中心。单位 m、rad。
+           相对腕部的光学旋转为单位阵。此处已扣除父框架与光学帧两段固定变换。 -->
+      <origin xyz="0.0300330675723881 0.0960790070271881 0.178074205119419" rpy="-1.5707963085751 -1.5707963267949 0"/>
+    </xacro:zed_x_camera>
+  </xacro:if>
+
+  <!-- ===================== D435（回退档） ===================== -->
+  <xacro:unless value="${camera_model == 'zed_x'}">
+    <!-- RealSense D435 官方描述（含 Gazebo 相机/深度/红外插件） -->
+    <xacro:include filename="$(find realsense2_description)/urdf/_d435.urdf.xacro"/>
+    <xacro:sensor_d435 parent="${parent}" name="camera"
+                       use_nominal_extrinsics="true" add_plug="false" use_mesh="true">
+      
+      <origin xyz="0.0506 0.0943 0.1708" rpy="1.5708 -1.5708 0"/>
+    </xacro:sensor_d435>
+  </xacro:unless>
+
+  
+  
+
+</xacro:macro>
+</robot>

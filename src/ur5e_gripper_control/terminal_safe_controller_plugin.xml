@@ -1,0 +1,7 @@
+<library path="terminal_safe_controller">
+  <class name="ur5e_gripper_control/TerminalSafeJointTrajectoryController"
+         type="ur5e_gripper_control::TerminalSafeJointTrajectoryController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>Native Humble JTC with goal-correlated late-cancel terminal repair.</description>
+  </class>
+</library>

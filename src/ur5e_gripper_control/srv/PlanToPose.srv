@@ -1,0 +1,13 @@
+# 目标位姿：x y z roll pitch yaw（米/弧度，base_link 系）
+float64[6] target_pose
+# 规划器：空=现行启发式（默认规划器 + 基座关节位移最小重试）；"RRTConnectkConfigDefault"=强制 RRT-Connect
+string planner
+# 单次规划预算 (s)：<=0 = 用节点默认（init 里 setPlanningTime(10.0)）
+float64 plan_timeout_sec
+---
+bool success
+string message
+# 规划成功时返回轨迹参数化时长 Ttraj = 最后点 time_from_start (s)；失败 = -1.0
+float64 ttraj_s
+# 轨迹路点数（失败 = -1）
+int32 n_waypoints

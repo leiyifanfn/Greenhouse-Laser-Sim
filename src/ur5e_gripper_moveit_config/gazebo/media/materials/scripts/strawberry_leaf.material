@@ -1,0 +1,80 @@
+material Leaf/Strawberry1
+{
+  technique
+  {
+    pass
+    {
+      lighting on
+      ambient 0.55 0.75 0.45 1
+      diffuse 0.75 0.85 0.65 1
+      alpha_rejection greater 128
+      scene_blend alpha_blend
+      cull_hardware none
+
+      texture_unit
+      {
+        texture leaf_strawberry_1.png
+      }
+    }
+  }
+}
+
+material Leaf/Strawberry2
+{
+  technique
+  {
+    pass
+    {
+      lighting on
+      ambient 0.55 0.75 0.45 1
+      diffuse 0.75 0.85 0.65 1
+      alpha_rejection greater 128
+      scene_blend alpha_blend
+      cull_hardware none
+
+      texture_unit
+      {
+        texture leaf_strawberry_2.png
+      }
+    }
+  }
+}
+
+material Leaf/Strawberry3
+{
+  technique
+  {
+    pass
+    {
+      lighting on
+      ambient 0.55 0.75 0.45 1
+      diffuse 0.75 0.85 0.65 1
+      alpha_rejection greater 128
+      scene_blend alpha_blend
+      cull_hardware none
+
+      texture_unit
+      {
+        texture leaf_strawberry_3.png
+      }
+    }
+  }
+}
+
+material Soil/Ground
+{
+  technique
+  {
+    pass
+    {
+      lighting on
+      ambient 0.45 0.32 0.22 1
+      diffuse 0.6 0.45 0.32 1
+      texture_unit
+      {
+        texture soil.jpg
+        scale 0.08 0.08
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+# A single TF snapshot shared with the caller's aiming transform.
+geometry_msgs/TransformStamped world_from_base
+uint64 expected_generation
+moveit_msgs/CollisionObject[] proxies
+---
+bool success
+string message
+uint64 generation
+uint32 object_count
+float64 elapsed_s
+string planning_frame
+geometry_msgs/TransformStamped world_from_base
+uint32 moved_objects
+uint32 added_objects

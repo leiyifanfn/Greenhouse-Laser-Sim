@@ -1,0 +1,18 @@
+# 机械臂初始关节角 = READY 折叠位形（臂朝天 + 工具折上）。
+# scale-2.0 修复（2026-09-04）：boot 位形原为 scale-1.25 时代对 plant14 螺旋
+# wp0 解的"相机工作距离 0.226m"位形；冠层碰撞柱放大到 r=0.28 后相机/转接板
+# 埋入冠层 3-5cm（/check_state_validity: adapter_link<->plant_14、
+# plant_14<->zed_camera_center），go_ready 起始位形 IN COLLISION -> 每波
+# PATROL HALTED。boot 位形只作 go_ready 折叠起点（真实取景在螺旋 wp0 之后，
+# 虫位由 gazebo GT 经 det_tf 提供），故直接 boot 到 patrol READY_JOINTS
+# （patrol_node.py:70 = 每行 start 折叠目标，_go_ready 走 already-ready
+# 快路径），对该冠层无碰撞（READY_JOINTS: VALID contacts=[]）。
+# 注意：此值并不改 URDF 关节原点——经 xacro 写进 ros2_control 硬件接口的
+# <param name="initial_value">，gazebo_ros2_control 在硬件 activate 时把模型
+# 关节设到该位姿，控制器随后保持。
+shoulder_pan_joint: 0.0
+shoulder_lift_joint: 4.7124
+elbow_joint: 0.0
+wrist_1_joint: 0.0
+wrist_2_joint: -1.5707
+wrist_3_joint: 0.0

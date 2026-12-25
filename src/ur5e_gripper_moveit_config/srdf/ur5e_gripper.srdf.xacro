@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="ur5e_gripper">
+
+    <xacro:arg name="camera_model" default="zed_x" />
+    <xacro:property name="wrist_model" value="$(arg camera_model)" />
+    <xacro:arg name="world_frame_planning" default="false" />
+    <xacro:include filename="$(find ur_moveit_config)/srdf/ur_macro.srdf.xacro" />
+    <xacro:ur_srdf name="ur" prefix="" />
+
+    <!-- Opt-in only: Gazebo remains responsible for the physical base. -->
+    <xacro:if value="$(arg world_frame_planning)">
+        <virtual_joint name="world_joint" type="floating"
+                       parent_frame="world" child_link="base_footprint" />
+    </xacro:if>
+
+
+
+
+
+    <!-- ready = 运输位形（工具折上、全部连杆高出轮平面 ≥0.55m）。
+         旧版 ready 是臂直下 [0,-1.571,1.571,-1.571,-1.571,0]，工具末端低于轮
+         平面 ~0.33m：底座落地时工具顶穿地面、把基座架起 0.33m、轮子离地，
+         底盘无法驱动（#12 runaway 根因），MoveIt 也因目标态撞地面拒绝规划。
+         tool_up_b [0,0,0,0,-1.571,0]：大臂前伸、工具折上，物理接地（z=0）、
+         /check_state_validity 合法、连杆最低点 camera_link z=0.563m 高出植株。 -->
+    <group_state name="ready" group="ur_manipulator">
+        <!-- 运输位形=臂朝天+工具折上。shoulder_lift 取 4.7124（=-1.5707+2π，
+             同一物理位形）：从 spawn(sl=3.6) 到该值走"越顶"，吊臂全程高于
+             车体；若取 -1.5707 则必须绕 sl≈1.57 的"臂朝下"方向，肘部坠入
+             chassis（0.29<0.445）→ MoveIt 无法规划、直折把基座弹飞。 -->
+        <!-- #33 修复（2026-08-22 ZED 档）：wrist_2 由 -1.5707 改 +1.5707。
+             ZED 相机盒体（163.4mm，挂在腕部）在 w2=-90° 时贴近 upper_arm_link，
+             从部分视点（如 azim=241.8/elev=45.7 回 ready 路径中间态）规划失败
+             （0.70 档 s=18-22 连续 5 次 go_ready 失败中止）。w2=+90° 相机朝天
+             收在高处（base 系 z≈1.18 vs 0.78），远离大臂；已全量验证 0.70 档
+             16 视点均能规划回该位形。patrol 的 READY_JOINTS 走自定义关节空间
+             折叠（#12 独立验证），与 SRDF 解耦，不受本改动影响。 -->
+        <joint name="elbow_joint" value="0" />
+        <joint name="shoulder_lift_joint" value="4.7124" />
+        <joint name="shoulder_pan_joint" value="0" />
+        <joint name="wrist_1_joint" value="0" />
+        <joint name="wrist_2_joint" value="1.5707" />
+        <joint name="wrist_3_joint" value="0" />
+    </group_state>
+
+    <disable_collisions link1="adapter_link" link2="wrist_3_link" reason="Adjacent"/>
+    <disable_collisions link1="adapter_link" link2="tool0" reason="Never"/>
+    <disable_collisions link1="adapter_link" link2="flange" reason="Never"/>
+    <disable_collisions link1="laser_link" link2="adapter_link" reason="Adjacent"/>
+    <disable_collisions link1="laser_link" link2="wrist_3_link" reason="Never"/>
+    <disable_collisions link1="laser_beam_visual" link2="laser_link" reason="Adjacent"/>
+    <!-- laser_beam_visual sits in fixed-offset chain off wrist_3 → adapter
+         → laser_link, so collisions against those three are spurious
+         (kinematically impossible) and we suppress them. Collisions
+         against the rest of the arm (forearm, upper_arm, etc.) MUST stay
+         enabled so the planner refuses postures where the beam would
+         visually intersect the arm body. -->
+    <disable_collisions link1="laser_beam_visual" link2="wrist_3_link" reason="Adjacent"/>
+    <disable_collisions link1="laser_beam_visual" link2="adapter_link" reason="Adjacent"/>
+
+    <!-- Match the wrist_camera URDF. Never exempt the housing from the world. -->
+    <xacro:if value="${wrist_model == 'zed_x'}">
+        <disable_collisions link1="zed_camera_center" link2="adapter_link" reason="Adjacent"/>
+        <disable_collisions link1="zed_camera_center" link2="laser_link" reason="Never"/>
+    </xacro:if>
+    <xacro:if value="${wrist_model == 'd435'}">
+        <disable_collisions link1="camera_link" link2="adapter_link" reason="Adjacent"/>
+        <disable_collisions link1="camera_link" link2="laser_link" reason="Never"/>
+        <disable_collisions link1="camera_link" link2="wrist_3_link" reason="Never"/>
+        <disable_collisions link1="camera_bottom_screw_frame" link2="adapter_link" reason="Adjacent"/>
+        <disable_collisions link1="camera_bottom_screw_frame" link2="camera_link" reason="Adjacent"/>
+        <disable_collisions link1="camera_bottom_screw_frame" link2="laser_link" reason="Never"/>
+        <disable_collisions link1="camera_bottom_screw_frame" link2="wrist_3_link" reason="Never"/>
+    </xacro:if>
+</robot>
